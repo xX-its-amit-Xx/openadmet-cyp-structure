@@ -1,0 +1,9 @@
+{
+"08Y": "CC(C)C[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C(C)C)NC(=O)[C@H]4CN([C@@H]5Cc6c7c(cccc7[nH]c6Br)C5=C4)C)O",
+"MF8": "[H]/N=C(/N)\\N/C(=N\\[H])/N(C)C",
+"PK9": "CC(C)(C)OC(=O)NCCCCCC(=O)NCc1cccnc1",
+"1RD": "CC(C)c1nc(cs1)CN(C)C(=O)N[C@@H](C(C)C)C(=O)NCCCCNC(=O)OCc2cncs2",
+"A1ASQ": "c1ccc(c(c1)CCCl)NC(=O)Nc2cc(ccc2n3ccnc3)C(F)(F)F",
+"NH0": "CC(C)(C)OC(=O)N[C@@H](Cc1ccccc1)CS[C@H](Cc2ccccc2)C(=O)NCCc3ccncc3",
+"X6J": "CC(C)(C)OC(=O)N[C@H](Cc1cccc2c1cccc2)CS[C@@H](Cc3ccccc3)C(=O)NCCCc4cccnc4"
+}

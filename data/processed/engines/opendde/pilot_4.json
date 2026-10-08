@@ -1,0 +1,9 @@
+{
+"CFF": "Cn1cnc2c1C(=O)N(C(=O)N2C)C",
+"MWV": "CC(C)[C@H]1c2ccc(cc2CC[C@@]1(CCN(C)CCCc3[nH]c4ccccc4n3)OC(=O)COC)F",
+"TCI": "CCCCCc1cc(c2c(c1)OC([C@H]3[C@H]2C=C(CC3)C)(C)C)O",
+"8AW": "CC[C@H](C)C(=O)N[C@H](CC[C@H](Cc1ccccc1)NC(=O)OCc2cncs2)Cc3ccccc3",
+"FZV": "CC(C)(C)OC(=O)N[C@@H](Cc1ccccc1)CS[C@H](Cc2ccccc2)C(=O)NCCc3cccnc3",
+"QDJ": "CC(C)(C)OC(=O)N[C@H](Cc1cccc2c1cccc2)CS[C@@H](Cc3cccc4c3cccc4)C(=O)NCc5cccnc5",
+"X7D": "CC(C)(C)OC(=O)N[C@@H](Cc1cccc2c1cccc2)CS[C@@H](Cc3ccccc3)C(=O)NCCCc4cccnc4"
+}

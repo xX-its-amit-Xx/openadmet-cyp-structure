@@ -1,0 +1,9 @@
+{
+"08J": "Cc1ncc2n1-c3ccc(cc3C(=NC2)c4ccccc4F)Cl",
+"ERY": "CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)O)(C)O",
+"MWY": "CC[C@@]1(C[C@H]([C@@]2([C@@H](CC[C@@]3([C@H]2C(=O)CC3)[C@H]([C@@H]1O)C)C)C)OC(=O)CSc4nc([nH]n4)N)C",
+"YNV": "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)[C@@H](CC4=CC(=O)CC[C@]34C)C/C=C\\C[C@@H]5CC6=CC(=O)CC[C@@]6([C@@H]7[C@@H]5[C@@H]8CC[C@@H]([C@]8(CC7)C)O)C",
+"G1J": "CC(C)(C)OC(=O)N[C@H](Cc1ccccc1)CS[C@@H](Cc2ccccc2)C(=O)NCc3cccnc3",
+"NI6": "CC(C)(C)OC(=O)N[C@@H](Cc1ccccc1)CS[C@H](Cc2ccccc2)C(=O)NCCCc3ccncc3",
+"QE4": "CC(C)(C)OC(=O)N[C@@H](Cc1cccc2c1cccc2)CS[C@H](Cc3ccccc3)C(=O)NCCc4cccnc4"
+}

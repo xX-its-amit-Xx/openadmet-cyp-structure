@@ -1,0 +1,42 @@
+{
+ "ligand": "G0J",
+ "pdb": "6DA8",
+ "cls": "type_II_coordinated",
+ "crystal_fe_nearest_N": 2.4047232689022655,
+ "samples": [
+  {
+   "file": "sample_0.cif",
+   "lig_name": "L01",
+   "lig_heavy_atoms": 36,
+   "expected_heavy_atoms": 36,
+   "fe_nearest_N": 2.2785157981024704,
+   "fe_nearest_any": 2.2785157981024704,
+   "sg_fe": 1.9640728818068263,
+   "lddt_pli": 0.6928020565552699,
+   "bisy_rmsd": 2.1042933223257285,
+   "posebusters": {
+    "status": "ZEROED",
+    "n_checks": 22,
+    "n_failed": 1,
+    "failed": "minimum_distance_to_protein"
+   }
+  },
+  {
+   "file": "sample_1.cif",
+   "lig_name": "L01",
+   "lig_heavy_atoms": 36,
+   "expected_heavy_atoms": 36,
+   "fe_nearest_N": 2.3345097165876307,
+   "fe_nearest_any": 2.3345097165876307,
+   "sg_fe": 1.9885130148115877,
+   "lddt_pli": 0.7589974293059125,
+   "bisy_rmsd": 1.2451704920114781,
+   "posebusters": {
+    "status": "ZEROED",
+    "n_checks": 22,
+    "n_failed": 2,
+    "failed": "minimum_distance_to_protein;volume_overlap_with_protein"
+   }
+  }
+ ]
+}

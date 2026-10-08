@@ -1,0 +1,9 @@
+{
+"A1CIW": "c1ccc(cc1)C(c2ccccc2)([C@@H]3CCN(C3)CCc4ccc5c(c4)CCO5)C(=O)N",
+"MWS": "C/C(=C/COc1c2ccoc2cc3c1C=CC(=O)O3)/CC[C@@H](C(C)(C)O)O",
+"QDY": "CC(C)(C)OC(=O)N[C@H](Cc1cccc2c1cccc2)CS[C@@H](Cc3ccccc3)C(=O)NCCc4cccnc4",
+"A1ASV": "CC(C)(C)C(=O)Nc1cc(ccc1n2ccnc2)C(F)(F)F",
+"T0K": "c1ccc(cc1)C[C@@H](CS[C@@H](Cc2ccccc2)C(=O)NCCc3cccnc3)NC(=O)CCc4cccnc4",
+"A1A07": "c1ccc(cc1)C[C@@H](CS[C@H](Cc2ccccc2)C(=O)NCCc3cccnc3)NC(=O)CNC(=O)C(F)(F)F",
+"7AW": "CCC[C@@H](CC[C@H](Cc1ccccc1)NC(=O)[C@H](C(C)C)NC(=O)N(C)Cc2csc(n2)C(C)C)NC(=O)OCc3cncs3"
+}
