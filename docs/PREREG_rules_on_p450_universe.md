@@ -58,3 +58,15 @@ the rule is a window on the Fe-ligand DISTANCE, which a rotation about Fe cannot
 and T2, and stays a rotation about Fe for C2 (whose feature is the centroid azimuth, which a rotation about the centroid cannot change). This is the pairing the rules agent's gate
 already used. The thresholds (60% holds and a 20-point margin) are unchanged. This amendment was written because of the degeneracy, not because of which rules passed.
 The first run's table is kept for the record in `data/processed/rules_p450/k1_summary_FIRST_RUN_degenerate_null.json`.
+
+---
+## AMENDMENT A2 — 2026-10-08, written before any K2 statistic was computed
+**Finding that prompted it:** about a third of the scored poses (r12-r23 of protenix_v2) live on the remote under `pool/p450_dup_reps12_23`, not under the main pose folder, so the
+extractor did not retrieve them. Testing the first 23 pairs WITHOUT downloading them: all 264 of the missing poses have an exact LDDT-PLI twin among the retrieved poses of the same pair (264 of 264),
+and the mean number of distinct LDDT values per pair is 6.3 for both the full scored table and the retrieved set. So the retrieved set holds every distinct pose; nothing is lost.
+The same check shows the retrieved set is itself about 65% exact duplicates (18.2 poses per pair, 6.3 distinct), the known deterministic-sampler effect (FINDING 015; `dedupe_matched.txt`).
+**Amendment:** before ALL K2 statistics (rho, gain, headroom, the random-selection null and the bootstrap), poses are collapsed within a pair on the exact tuple
+(lddt_pli to 6 dp, d_min to 3 dp, d_N to 3 dp, cos_az to 4 dp), so a duplicated pose counts once. The matched-headroom gap is recomputed on the deduplicated poses and the >= 0.10 cut
+is applied to THAT gap. Pair selection for extraction used the un-deduplicated gap, so the matched set can only lose or keep pairs relative to the extracted ones; pairs whose
+deduplicated gap falls below 0.10 drop out of the matched-headroom set but stay in the all-extracted set.
+This was decided from the duplicate evidence above and `dedupe_matched.txt`, not from any rule's performance. Effective power is lower than the 4,438-pose headline suggests: about 6 distinct poses per pair.
