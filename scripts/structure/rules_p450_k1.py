@@ -53,9 +53,12 @@ for pr in pairs.itertuples():
     rec = M.describe(smi[key]); typeII = rec["donor_class"] == "unhindered"
     truth = feats(P, elems, site)
     null = {k: 0.0 for k in truth}; NR = 300
+    cen0 = P.mean(axis=0)
     for _ in range(NR):
-        f = feats(P @ rand_rot().T, elems, site)
-        for k in null: null[k] += float(f[k]) / NR
+        R = rand_rot()
+        f_fe = feats(P @ R.T, elems, site)                     # rotation about Fe: valid only for the azimuth rule C2
+        f_cen = feats((P - cen0) @ R.T + cen0, elems, site)    # rotation about the ligand's own centroid: valid for the distance-window rules (A1)
+        for k in null: null[k] += float(f_fe[k] if k == "C2" else f_cen[k]) / NR
     rows.append({"pair": pr.pair, "uniprot": pr.uniprot, "truth_coordinated": bool(pr.coordinated), "pred_typeII": bool(typeII), "has_site": bool(site),
                  **{f"holds_{k}": v for k, v in truth.items()}, **{f"null_{k}": v for k, v in null.items()}})
 df = pd.DataFrame(rows); df.to_csv("data/processed/rules_p450/k1_per_pair.csv", index=False)

@@ -1,0 +1,140 @@
+[
+ {
+  "set": "matched_headroom",
+  "rule": "PC",
+  "pairs": 49,
+  "targets": 20,
+  "informative_pairs": 15,
+  "mean_rho": -0.167,
+  "rho_ci": [
+   -0.5901,
+   0.3651
+  ],
+  "frac_rho_pos": 0.467,
+  "gain": -0.0293,
+  "gain_ci": [
+   -0.0843,
+   0.0123
+  ],
+  "null_p95": 0.0617,
+  "null_sd": 0.0381,
+  "p_vs_null": 0.77862,
+  "mean_headroom_gap": 0.248,
+  "K2_pass": false
+ },
+ {
+  "set": "matched_headroom",
+  "rule": "C2",
+  "pairs": 49,
+  "targets": 20,
+  "informative_pairs": 49,
+  "mean_rho": 0.0711,
+  "rho_ci": [
+   -0.0566,
+   0.1835
+  ],
+  "frac_rho_pos": 0.571,
+  "gain": 0.0828,
+  "gain_ci": [
+   -0.0075,
+   0.1494
+  ],
+  "null_p95": 0.0615,
+  "null_sd": 0.0381,
+  "p_vs_null": 0.01208,
+  "mean_headroom_gap": 0.248,
+  "K2_pass": false
+ },
+ {
+  "set": "matched_headroom",
+  "rule": "T1",
+  "pairs": 70,
+  "targets": 28,
+  "informative_pairs": 23,
+  "mean_rho": 0.0247,
+  "rho_ci": [
+   -0.1774,
+   0.2207
+  ],
+  "frac_rho_pos": 0.565,
+  "gain": 0.0039,
+  "gain_ci": [
+   -0.0134,
+   0.0232
+  ],
+  "null_p95": 0.0531,
+  "null_sd": 0.0327,
+  "p_vs_null": 0.45786,
+  "mean_headroom_gap": 0.255,
+  "K2_pass": false
+ },
+ {
+  "set": "all_extracted",
+  "rule": "PC",
+  "pairs": 57,
+  "targets": 23,
+  "informative_pairs": 17,
+  "mean_rho": -0.239,
+  "rho_ci": [
+   -0.6198,
+   0.3697
+  ],
+  "frac_rho_pos": 0.412,
+  "gain": -0.029,
+  "gain_ci": [
+   -0.0804,
+   0.0104
+  ],
+  "null_p95": 0.0536,
+  "null_sd": 0.033,
+  "p_vs_null": 0.81098,
+  "mean_headroom_gap": 0.224,
+  "K2_pass": false
+ },
+ {
+  "set": "all_extracted",
+  "rule": "C2",
+  "pairs": 57,
+  "targets": 23,
+  "informative_pairs": 57,
+  "mean_rho": -0.0183,
+  "rho_ci": [
+   -0.176,
+   0.1222
+  ],
+  "frac_rho_pos": 0.509,
+  "gain": 0.0569,
+  "gain_ci": [
+   -0.0328,
+   0.1289
+  ],
+  "null_p95": 0.0535,
+  "null_sd": 0.033,
+  "p_vs_null": 0.03934,
+  "mean_headroom_gap": 0.224,
+  "K2_pass": false
+ },
+ {
+  "set": "all_extracted",
+  "rule": "T1",
+  "pairs": 74,
+  "targets": 29,
+  "informative_pairs": 24,
+  "mean_rho": 0.0486,
+  "rho_ci": [
+   -0.1453,
+   0.2369
+  ],
+  "frac_rho_pos": 0.583,
+  "gain": 0.0044,
+  "gain_ci": [
+   -0.0119,
+   0.0226
+  ],
+  "null_p95": 0.05,
+  "null_sd": 0.031,
+  "p_vs_null": 0.44907,
+  "mean_headroom_gap": 0.246,
+  "K2_pass": false
+ }
+]
