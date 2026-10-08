@@ -1,0 +1,343 @@
+{
+ "rep1": {
+  "label": "rep1",
+  "n_frames": 5000,
+  "length_ns": 100.0,
+  "skip_ns": 2.0,
+  "Fe_SG_A_mean_sd": [
+   2.439009189605713,
+   0.04597980156540871
+  ],
+  "FG_205_225_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.08965157933444697,
+   0.20765679918912994,
+   0.4830941762036523,
+   3.3202644609227088,
+   3.6139381396439023
+  ],
+  "FG_205_225_md_delta_apo_minus_nearestHolo_pcts": [
+   0.10617261256767321,
+   0.16873628693205484,
+   0.2163920728826425,
+   0.2610732927849432,
+   0.33596371885206244
+  ],
+  "FG_205_225_crystal_frac_holo_chains_gt1A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_md_frac_frames_gt1A_from_1TQN": 0.9408163265306122,
+  "FG_205_225_md_frac_frames_gt2A_from_1TQN": 0.062448979591836734,
+  "FG_205_225_crystal_frac_holo_chains_gt2A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.3148340893332736,
+   0.8458983359115131,
+   4.710017568456063
+  ],
+  "FG_205_225_md_vs_1TQN_mean_max": [
+   1.4352504791497895,
+   2.4807715397735923
+  ],
+  "FG_205_225_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9981632653061224,
+  "FG_205_225_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.2253061224489796,
+  "BC_98_125_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.0889890931701602,
+   0.2079974987213135,
+   0.4046917457214214,
+   0.5460141458618035,
+   0.8639869308415838
+  ],
+  "BC_98_125_md_delta_apo_minus_nearestHolo_pcts": [
+   0.06821675020927545,
+   0.1477418763938263,
+   0.23054125309000517,
+   0.31008439775639884,
+   0.38876642835005554
+  ],
+  "BC_98_125_crystal_frac_holo_chains_gt1A_from_1TQN": 0.044444444444444446,
+  "BC_98_125_md_frac_frames_gt1A_from_1TQN": 0.6014285714285714,
+  "BC_98_125_md_frac_frames_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_frac_holo_chains_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.31958956670473043,
+   0.6664330425733733,
+   0.9861360145901756
+  ],
+  "BC_98_125_md_vs_1TQN_mean_max": [
+   1.0472237269772902,
+   1.5960226669288968
+  ],
+  "BC_98_125_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9977551020408163,
+  "BC_98_125_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.47714285714285715,
+  "G_226_250_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.09833899683189909,
+   0.2782158585611076,
+   0.4820067507971849,
+   1.5059398606103238,
+   2.0081852041949038
+  ],
+  "G_226_250_md_delta_apo_minus_nearestHolo_pcts": [
+   0.057553136503421656,
+   0.15165373892511536,
+   0.23824605861861392,
+   0.3311027202007731,
+   0.4533070241106874
+  ],
+  "G_226_250_crystal_frac_holo_chains_gt1A_from_1TQN": 0.48854961832061067,
+  "G_226_250_md_frac_frames_gt1A_from_1TQN": 0.8720408163265306,
+  "G_226_250_md_frac_frames_gt2A_from_1TQN": 0.024285714285714285,
+  "G_226_250_crystal_frac_holo_chains_gt2A_from_1TQN": 0.20610687022900764,
+  "G_226_250_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.35875616432890767,
+   0.9425898795264742,
+   2.37179605623166
+  ],
+  "G_226_250_md_vs_1TQN_mean_max": [
+   1.3516880326209009,
+   2.6079336518182274
+  ],
+  "G_226_250_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9981632653061224,
+  "G_226_250_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.23183673469387756
+ },
+ "rep2": {
+  "label": "rep2",
+  "n_frames": 5000,
+  "length_ns": 100.0,
+  "skip_ns": 2.0,
+  "Fe_SG_A_mean_sd": [
+   2.4406003952026367,
+   0.04717482998967171
+  ],
+  "FG_205_225_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.08965157933444697,
+   0.20765679918912994,
+   0.4830941762036523,
+   3.3202644609227088,
+   3.6139381396439023
+  ],
+  "FG_205_225_md_delta_apo_minus_nearestHolo_pcts": [
+   0.13120974155875284,
+   0.24574821758574145,
+   0.339164780628474,
+   0.46943112846725354,
+   0.5403930304472165
+  ],
+  "FG_205_225_crystal_frac_holo_chains_gt1A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_md_frac_frames_gt1A_from_1TQN": 0.9638775510204082,
+  "FG_205_225_md_frac_frames_gt2A_from_1TQN": 0.41244897959183674,
+  "FG_205_225_crystal_frac_holo_chains_gt2A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.3148340893332736,
+   0.8458983359115131,
+   4.710017568456063
+  ],
+  "FG_205_225_md_vs_1TQN_mean_max": [
+   1.8666163615595535,
+   3.6837710562548502
+  ],
+  "FG_205_225_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9997959183673469,
+  "FG_205_225_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.08204081632653061,
+  "BC_98_125_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.0889890931701602,
+   0.2079974987213135,
+   0.4046917457214214,
+   0.5460141458618035,
+   0.8639869308415838
+  ],
+  "BC_98_125_md_delta_apo_minus_nearestHolo_pcts": [
+   0.08759003812612465,
+   0.1669676885639874,
+   0.22284155486040558,
+   0.31803361640940664,
+   0.47923559926632864
+  ],
+  "BC_98_125_crystal_frac_holo_chains_gt1A_from_1TQN": 0.044444444444444446,
+  "BC_98_125_md_frac_frames_gt1A_from_1TQN": 0.6940816326530612,
+  "BC_98_125_md_frac_frames_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_frac_holo_chains_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.31958956670473043,
+   0.6664330425733733,
+   0.9861360145901756
+  ],
+  "BC_98_125_md_vs_1TQN_mean_max": [
+   1.1216276627871145,
+   1.8430987837971984
+  ],
+  "BC_98_125_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9993877551020408,
+  "BC_98_125_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.5016326530612245,
+  "G_226_250_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.09833899683189909,
+   0.2782158585611076,
+   0.4820067507971849,
+   1.5059398606103238,
+   2.0081852041949038
+  ],
+  "G_226_250_md_delta_apo_minus_nearestHolo_pcts": [
+   0.14377145035582045,
+   0.28352958796125166,
+   0.43120241689960204,
+   0.6288775198411145,
+   0.9507094919696533
+  ],
+  "G_226_250_crystal_frac_holo_chains_gt1A_from_1TQN": 0.48854961832061067,
+  "G_226_250_md_frac_frames_gt1A_from_1TQN": 0.9993877551020408,
+  "G_226_250_md_frac_frames_gt2A_from_1TQN": 0.5108163265306123,
+  "G_226_250_crystal_frac_holo_chains_gt2A_from_1TQN": 0.20610687022900764,
+  "G_226_250_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.35875616432890767,
+   0.9425898795264742,
+   2.37179605623166
+  ],
+  "G_226_250_md_vs_1TQN_mean_max": [
+   2.022492424621253,
+   3.5786525844667265
+  ],
+  "G_226_250_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9995918367346939,
+  "G_226_250_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.022040816326530613
+ },
+ "rep3": {
+  "label": "rep3",
+  "n_frames": 5000,
+  "length_ns": 100.0,
+  "skip_ns": 2.0,
+  "Fe_SG_A_mean_sd": [
+   2.43969464302063,
+   0.04674438387155533
+  ],
+  "FG_205_225_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.08965157933444697,
+   0.20765679918912994,
+   0.4830941762036523,
+   3.3202644609227088,
+   3.6139381396439023
+  ],
+  "FG_205_225_md_delta_apo_minus_nearestHolo_pcts": [
+   0.012741809971739015,
+   0.07627195115077212,
+   0.12286940477712749,
+   0.18889462666830864,
+   0.3209259655714854
+  ],
+  "FG_205_225_crystal_frac_holo_chains_gt1A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_md_frac_frames_gt1A_from_1TQN": 0.8177551020408164,
+  "FG_205_225_md_frac_frames_gt2A_from_1TQN": 0.018367346938775512,
+  "FG_205_225_crystal_frac_holo_chains_gt2A_from_1TQN": 0.4583333333333333,
+  "FG_205_225_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.3148340893332736,
+   0.8458983359115131,
+   4.710017568456063
+  ],
+  "FG_205_225_md_vs_1TQN_mean_max": [
+   1.2791231564415442,
+   2.7556024477599133
+  ],
+  "FG_205_225_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9653061224489796,
+  "FG_205_225_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.1446938775510204,
+  "BC_98_125_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.0889890931701602,
+   0.2079974987213135,
+   0.4046917457214214,
+   0.5460141458618035,
+   0.8639869308415838
+  ],
+  "BC_98_125_md_delta_apo_minus_nearestHolo_pcts": [
+   0.06854646917995776,
+   0.12456829596540481,
+   0.16877254795332414,
+   0.21806491606419184,
+   0.31109279069674994
+  ],
+  "BC_98_125_crystal_frac_holo_chains_gt1A_from_1TQN": 0.044444444444444446,
+  "BC_98_125_md_frac_frames_gt1A_from_1TQN": 0.6853061224489796,
+  "BC_98_125_md_frac_frames_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_frac_holo_chains_gt2A_from_1TQN": 0.0,
+  "BC_98_125_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.31958956670473043,
+   0.6664330425733733,
+   0.9861360145901756
+  ],
+  "BC_98_125_md_vs_1TQN_mean_max": [
+   1.0908957662221463,
+   1.908655335312859
+  ],
+  "BC_98_125_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9995918367346939,
+  "BC_98_125_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.4014285714285714,
+  "G_226_250_crystal_delta_apo_minus_nearestOtherHolo_pcts": [
+   0.09833899683189909,
+   0.2782158585611076,
+   0.4820067507971849,
+   1.5059398606103238,
+   2.0081852041949038
+  ],
+  "G_226_250_md_delta_apo_minus_nearestHolo_pcts": [
+   0.07300255494544218,
+   0.164154715209953,
+   0.2740630985452106,
+   0.4298482902809538,
+   0.7233748747195754
+  ],
+  "G_226_250_crystal_frac_holo_chains_gt1A_from_1TQN": 0.48854961832061067,
+  "G_226_250_md_frac_frames_gt1A_from_1TQN": 0.9069387755102041,
+  "G_226_250_md_frac_frames_gt2A_from_1TQN": 0.054285714285714284,
+  "G_226_250_crystal_frac_holo_chains_gt2A_from_1TQN": 0.20610687022900764,
+  "G_226_250_crystal_holo_vs_1TQN_rmsd_pcts": [
+   0.35875616432890767,
+   0.9425898795264742,
+   2.37179605623166
+  ],
+  "G_226_250_md_vs_1TQN_mean_max": [
+   1.4193281158436164,
+   2.9651077571073174
+  ],
+  "G_226_250_frac_frames_closer_to_a_holo_than_to_1TQN": 0.9993877551020408,
+  "G_226_250_frac_frames_within_1A_of_a_holo_and_gt1A_from_1TQN": 0.25918367346938775
+ },
+ "rmsf_spearman_md_vs_bfactor_z": 0.7500208855781598,
+ "rmsf_spearman_md_vs_crystal_ensemble_rmsf": 0.7270529513954858,
+ "active_site_volume": {
+  "crystal_apo_min_max": [
+   910.913,
+   2119.878
+  ],
+  "frac_md_frames_within_apo_crystal_range": 0.6163265306122448,
+  "crystal_holo_pcts": [
+   94.296,
+   266.38925,
+   422.115,
+   748.779,
+   1705.6495,
+   2574.717,
+   3454.058
+  ],
+  "crystal_apo_values": [
+   2119.878,
+   910.913,
+   1881.356,
+   1603.073,
+   1585.804,
+   1461.494
+  ],
+  "md_pcts": [
+   218.403,
+   389.6498,
+   753.0905,
+   1368.228,
+   1730.94675,
+   2252.1266999999993,
+   3637.874
+  ],
+  "frac_md_frames_above_holo_p75": 0.2687074829931973,
+  "frac_md_frames_above_holo_median": 0.7523809523809524,
+  "frac_md_frames_within_holo_range": 0.9993197278911564,
+  "rep1_mean_sd": [
+   1320.5101918367345,
+   708.6194063265534
+  ],
+  "rep2_mean_sd": [
+   1287.715851020408,
+   450.24388810749633
+  ],
+  "rep3_mean_sd": [
+   1288.305291836735,
+   615.7200141284062
+  ]
+ }
+}

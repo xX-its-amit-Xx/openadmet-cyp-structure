@@ -1,0 +1,52 @@
+{
+ "peripheral_site": {
+  "n_obs": 14,
+  "n_unique": 4,
+  "n_series": 4
+ },
+ "coord_azole_pyridine": {
+  "n_obs": 107,
+  "n_unique": 85,
+  "n_series": 13
+ },
+ "noncoord_typeI": {
+  "n_obs": 23,
+  "n_unique": 17,
+  "n_series": 15
+ },
+ "coord_other_N": {
+  "n_obs": 1,
+  "n_unique": 1,
+  "n_series": 1
+ },
+ "coord_O_S": {
+  "n_obs": 1,
+  "n_unique": 1,
+  "n_series": 1
+ },
+ "steroid_lipophilic": {
+  "n_obs": 4,
+  "n_unique": 2,
+  "n_series": 2
+ },
+ "other_druglike": {
+  "n_obs": 56,
+  "n_unique": 34,
+  "n_series": 13
+ },
+ "peptidomimetic_macrocycle": {
+  "n_obs": 65,
+  "n_unique": 48,
+  "n_series": 9
+ },
+ "planar_polyaromatic": {
+  "n_obs": 11,
+  "n_unique": 9,
+  "n_series": 5
+ },
+ "charged_ionisable": {
+  "n_obs": 10,
+  "n_unique": 10,
+  "n_series": 3
+ }
+}

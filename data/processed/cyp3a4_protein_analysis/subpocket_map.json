@@ -1,0 +1,1331 @@
+{
+ "frame": "heme frame of cypstruct.xengine.heme_frame: Fe at origin, z = porphyrin normal flipped away from Cys442 thiolate, x toward mean propionate-O direction (in-plane), y = z cross x; Angstrom",
+ "numbering": "UniProt P08684 (== axial Cys442 numbering; offset 0 in all 142 chains)",
+ "method": {
+  "grid": "0.75 A cubic grid, box x,y +-24, z -9..30 around Fe; protein+heme heavy atoms only (no ligand, no water, no other chains)",
+  "probe_accessible": "grid point is a probe-centre if distance to nearest atom surface >= 1.4 A (vdW C1.70 N1.55 O1.52 S1.80 Fe1.40)",
+  "buried": "probe-centre is 'buried' if >=70% of 24 Fibonacci rays hit protein within 14 A (step 1.5 A); the cavity = 26-connected component of buried probe-centres containing the point nearest (0,0,4)",
+  "vol_probe": "N probe-centre points x 0.75^3 (a LOWER bound on the ligand-accessible volume: centres only)",
+  "vol_ses": "SES-like: grid points outside vdW within 1.4 A of any cavity probe-centre. Includes channel leakage; overstates the closed pocket (total median ~2,700 A3 vs ~1,000 A3 probe-centre). Use for relative comparisons only. Meaningless for surface_groove_P1",
+  "assignment": "iron_site = cylinder r<=4.2, 1.5<=z<=5.5; surface_groove_P1 = sphere r=7.0 around [2.34, -1.64, 22.46] (accessible points with >=40% buriedness); everything else = Voronoi on side-chain atoms of the seed residues (nearest anchor atom within 6.5 A), else unassigned",
+  "statistics": "per-chain values, chains with >=80% of the subpocket's seed residues modelled; pooled across 142 chains from 122 entries (not independent: many chains share an entry and series)"
+ },
+ "subpockets": {
+  "iron_site": {
+   "description": "geometric: cylinder r_xy<=4.2 A, 1.5<=z<=5.5 A above the heme (distal face, over Fe)",
+   "seed_residues": [],
+   "n_chains": 142,
+   "centroid_median": [
+    1.42,
+    0.38,
+    4.34
+   ],
+   "centroid_iqr": [
+    [
+     1.32,
+     0.19,
+     4.27
+    ],
+    [
+     1.55,
+     0.72,
+     4.38
+    ]
+   ],
+   "extent_p5": [
+    -0.75,
+    -3.0,
+    3.0
+   ],
+   "extent_p95": [
+    3.75,
+    3.0,
+    5.25
+   ],
+   "pca_sd": [
+    1.87,
+    1.29,
+    0.75
+   ],
+   "pca_axes": [
+    [
+     -0.285,
+     0.958,
+     -0.031
+    ],
+    [
+     0.954,
+     0.287,
+     0.089
+    ],
+    [
+     -0.094,
+     0.004,
+     0.996
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 72.984375,
+    "q1": 61.3828125,
+    "q3": 78.46875,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 152.9296875,
+    "q1": 136.79296875,
+    "q3": 165.796875
+   },
+   "lining_residues_ge50pct": [
+    "SER119",
+    "ILE301",
+    "PHE304",
+    "ALA305",
+    "THR309",
+    "ILE369",
+    "ALA370"
+   ],
+   "lining_residue_freq": {
+    "SER119": 1.0,
+    "ARG212": 0.27,
+    "ILE301": 0.99,
+    "PHE304": 1.0,
+    "ALA305": 1.0,
+    "THR309": 1.0,
+    "ILE369": 0.99,
+    "ALA370": 0.97
+   }
+  },
+  "i_helix_wall": {
+   "description": "I-helix wall lying across the distal heme face (Ile301, Ala305, Thr309)",
+   "seed_residues": [
+    300,
+    301,
+    305,
+    306,
+    308,
+    309,
+    312
+   ],
+   "n_chains": 141,
+   "centroid_median": [
+    -1.5,
+    0.45,
+    8.57
+   ],
+   "centroid_iqr": [
+    [
+     -4.08,
+     -1.36,
+     7.68
+    ],
+    [
+     -0.31,
+     1.64,
+     10.42
+    ]
+   ],
+   "extent_p5": [
+    -11.25,
+    -9.75,
+    6.0
+   ],
+   "extent_p95": [
+    3.0,
+    6.75,
+    14.25
+   ],
+   "pca_sd": [
+    5.81,
+    3.79,
+    1.56
+   ],
+   "pca_axes": [
+    [
+     -0.653,
+     0.745,
+     0.134
+    ],
+    [
+     -0.555,
+     -0.592,
+     0.585
+    ],
+    [
+     -0.515,
+     -0.307,
+     -0.8
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 57.375,
+    "q1": 16.875,
+    "q3": 87.75,
+    "n": 141
+   },
+   "volume_ses_like_A3": {
+    "median": 183.09375,
+    "q1": 62.4375,
+    "q3": 263.671875
+   },
+   "lining_residues_ge50pct": [
+    "MET114",
+    "SER119",
+    "ILE120",
+    "PHE241",
+    "ILE300",
+    "ILE301",
+    "PHE304",
+    "ALA305",
+    "TYR307",
+    "GLU308",
+    "THR309",
+    "SER312",
+    "ILE369",
+    "LEU482",
+    "LEU483",
+    "GLN484"
+   ],
+   "lining_residue_freq": {
+    "PHE108": 0.3,
+    "MET114": 0.54,
+    "SER119": 0.87,
+    "ILE120": 0.81,
+    "LYS173": 0.3,
+    "THR207": 0.22,
+    "LYS208": 0.23,
+    "LEU210": 0.43,
+    "LEU211": 0.28,
+    "ARG212": 0.38,
+    "PHE241": 0.77,
+    "VAL245": 0.26,
+    "THR246": 0.3,
+    "LEU249": 0.28,
+    "ILE300": 0.55,
+    "ILE301": 0.87,
+    "ILE303": 0.31,
+    "PHE304": 0.92,
+    "ALA305": 0.79,
+    "TYR307": 0.52,
+    "GLU308": 0.84,
+    "THR309": 0.96,
+    "SER311": 0.26,
+    "SER312": 0.74,
+    "SER315": 0.24,
+    "PHE316": 0.21,
+    "ILE369": 0.89,
+    "ALA370": 0.23,
+    "LEU482": 0.82,
+    "LEU483": 0.74,
+    "GLN484": 0.73,
+    "PRO485": 0.24,
+    "PRO488": 0.24,
+    "VAL489": 0.24
+   }
+  },
+  "lateral_floor": {
+   "description": "heme edge / beta-sheet floor (Ile369, Ala370, Arg372, Leu482)",
+   "seed_residues": [
+    369,
+    370,
+    371,
+    372,
+    481,
+    482
+   ],
+   "n_chains": 142,
+   "centroid_median": [
+    2.73,
+    4.5,
+    8.21
+   ],
+   "centroid_iqr": [
+    [
+     2.2,
+     4.15,
+     7.23
+    ],
+    [
+     3.37,
+     5.18,
+     9.27
+    ]
+   ],
+   "extent_p5": [
+    -3.0,
+    1.5,
+    4.5
+   ],
+   "extent_p95": [
+    6.75,
+    8.25,
+    14.25
+   ],
+   "pca_sd": [
+    3.22,
+    2.64,
+    1.62
+   ],
+   "pca_axes": [
+    [
+     -0.665,
+     -0.159,
+     0.73
+    ],
+    [
+     0.602,
+     0.464,
+     0.65
+    ],
+    [
+     -0.441,
+     0.872,
+     -0.213
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 151.03125,
+    "q1": 81.84375,
+    "q3": 202.39453125,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 327.375,
+    "q1": 213.78515625,
+    "q3": 432.421875
+   },
+   "lining_residues_ge50pct": [
+    "TYR53",
+    "PHE57",
+    "ASP76",
+    "ARG105",
+    "ARG106",
+    "PHE213",
+    "PHE215",
+    "PHE304",
+    "GLU308",
+    "THR309",
+    "SER312",
+    "ILE369",
+    "ALA370",
+    "MET371",
+    "ARG372",
+    "LEU373",
+    "GLU374",
+    "GLY481",
+    "LEU482",
+    "LEU483",
+    "GLN484"
+   ],
+   "lining_residue_freq": {
+    "TYR53": 0.63,
+    "PHE57": 1.0,
+    "ASP76": 0.72,
+    "ARG105": 0.75,
+    "ARG106": 0.79,
+    "LEU211": 0.28,
+    "ARG212": 0.44,
+    "PHE213": 0.56,
+    "PHE215": 0.54,
+    "PHE220": 0.32,
+    "PHE304": 0.53,
+    "GLU308": 0.81,
+    "THR309": 0.94,
+    "SER312": 0.67,
+    "ILE369": 0.99,
+    "ALA370": 1.0,
+    "MET371": 1.0,
+    "ARG372": 1.0,
+    "LEU373": 0.99,
+    "GLU374": 1.0,
+    "GLY480": 0.48,
+    "GLY481": 1.0,
+    "LEU482": 0.96,
+    "LEU483": 0.84,
+    "GLN484": 0.68
+   }
+  },
+  "phe_roof": {
+   "description": "Phe cluster roof: Phe108, Phe213, Phe215, Phe241, Phe304",
+   "seed_residues": [
+    108,
+    213,
+    215,
+    241,
+    304
+   ],
+   "n_chains": 98,
+   "centroid_median": [
+    5.26,
+    1.67,
+    9.76
+   ],
+   "centroid_iqr": [
+    [
+     4.71,
+     0.74,
+     9.14
+    ],
+    [
+     6.13,
+     2.17,
+     10.24
+    ]
+   ],
+   "extent_p5": [
+    -1.5,
+    -4.5,
+    6.75
+   ],
+   "extent_p95": [
+    9.75,
+    6.0,
+    14.25
+   ],
+   "pca_sd": [
+    4.09,
+    2.54,
+    2.37
+   ],
+   "pca_axes": [
+    [
+     -0.769,
+     -0.629,
+     -0.119
+    ],
+    [
+     -0.61,
+     0.664,
+     0.433
+    ],
+    [
+     0.193,
+     -0.406,
+     0.893
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 183.3046875,
+    "q1": 145.125,
+    "q3": 239.94140625,
+    "n": 98
+   },
+   "volume_ses_like_A3": {
+    "median": 394.2421875,
+    "q1": 334.125,
+    "q3": 490.0078125
+   },
+   "lining_residues_ge50pct": [
+    "PHE57",
+    "ARG105",
+    "ARG106",
+    "PRO107",
+    "PHE108",
+    "GLY109",
+    "SER119",
+    "ILE120",
+    "ARG212",
+    "PHE213",
+    "PHE215",
+    "PHE220",
+    "ILE223",
+    "THR224",
+    "PHE241",
+    "ILE301",
+    "PHE304",
+    "ALA305",
+    "GLU308",
+    "THR309",
+    "ALA370",
+    "MET371",
+    "ARG372",
+    "GLU374",
+    "GLY481",
+    "LEU482"
+   ],
+   "lining_residue_freq": {
+    "TYR53": 0.31,
+    "PHE57": 0.88,
+    "ASP76": 0.42,
+    "ARG105": 0.95,
+    "ARG106": 1.0,
+    "PRO107": 1.0,
+    "PHE108": 1.0,
+    "GLY109": 0.92,
+    "VAL111": 0.45,
+    "MET114": 0.43,
+    "SER119": 0.97,
+    "ILE120": 0.99,
+    "GLU122": 0.2,
+    "THR207": 0.27,
+    "LYS208": 0.27,
+    "LEU210": 0.43,
+    "LEU211": 0.48,
+    "ARG212": 0.63,
+    "PHE213": 0.91,
+    "ASP214": 0.26,
+    "PHE215": 0.95,
+    "LEU216": 0.3,
+    "PHE220": 0.93,
+    "ILE223": 0.86,
+    "THR224": 0.91,
+    "ILE230": 0.41,
+    "VAL240": 0.39,
+    "PHE241": 0.96,
+    "ILE300": 0.49,
+    "ILE301": 0.97,
+    "PHE304": 1.0,
+    "ALA305": 0.84,
+    "GLU308": 0.52,
+    "THR309": 0.64,
+    "ILE369": 0.39,
+    "ALA370": 0.56,
+    "MET371": 0.62,
+    "ARG372": 0.54,
+    "GLU374": 0.85,
+    "GLY481": 0.9,
+    "LEU482": 0.95
+   }
+  },
+  "bc_loop": {
+   "description": "B-C loop / B' region (Pro107, Met114, Ile120)",
+   "seed_residues": [
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    107,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    120,
+    121
+   ],
+   "n_chains": 142,
+   "centroid_median": [
+    14.57,
+    -3.07,
+    9.97
+   ],
+   "centroid_iqr": [
+    [
+     13.62,
+     -3.72,
+     9.4
+    ],
+    [
+     15.32,
+     -2.45,
+     10.52
+    ]
+   ],
+   "extent_p5": [
+    5.25,
+    -9.0,
+    5.25
+   ],
+   "extent_p95": [
+    19.5,
+    2.25,
+    14.25
+   ],
+   "pca_sd": [
+    4.9,
+    3.37,
+    2.55
+   ],
+   "pca_axes": [
+    [
+     -0.764,
+     -0.624,
+     -0.166
+    ],
+    [
+     -0.603,
+     0.598,
+     0.529
+    ],
+    [
+     0.231,
+     -0.504,
+     0.832
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 83.109375,
+    "q1": 69.1875,
+    "q3": 96.92578125,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 426.7265625,
+    "q1": 341.9296875,
+    "q3": 491.6953125
+   },
+   "lining_residues_ge50pct": [
+    "GLN79",
+    "ASN104",
+    "ARG105",
+    "ARG106",
+    "PRO107",
+    "PHE108",
+    "GLY109",
+    "VAL111",
+    "LYS115",
+    "SER119",
+    "ILE120",
+    "ALA121",
+    "GLU122",
+    "GLU125",
+    "ILE223",
+    "PRO227",
+    "ILE230",
+    "GLU234",
+    "PHE241",
+    "ILE301",
+    "VAL376",
+    "GLY391",
+    "VAL393",
+    "ARG440"
+   ],
+   "lining_residue_freq": {
+    "GLN79": 0.95,
+    "ASN104": 0.87,
+    "ARG105": 0.99,
+    "ARG106": 1.0,
+    "PRO107": 1.0,
+    "PHE108": 0.99,
+    "GLY109": 0.92,
+    "PRO110": 0.41,
+    "VAL111": 0.99,
+    "MET114": 0.42,
+    "LYS115": 0.96,
+    "SER116": 0.21,
+    "SER119": 0.98,
+    "ILE120": 0.99,
+    "ALA121": 0.96,
+    "GLU122": 0.96,
+    "GLU125": 0.65,
+    "ILE223": 0.53,
+    "PRO227": 0.94,
+    "ILE230": 0.96,
+    "GLU234": 0.85,
+    "PHE241": 0.87,
+    "ILE300": 0.32,
+    "ILE301": 0.93,
+    "PHE304": 0.31,
+    "VAL376": 0.66,
+    "LYS378": 0.3,
+    "GLY391": 0.67,
+    "VAL393": 0.64,
+    "ARG440": 0.73
+   }
+  },
+  "polar_BC": {
+   "description": "Arg105, Arg106, Ser119 polar cluster",
+   "seed_residues": [
+    105,
+    106,
+    119
+   ],
+   "n_chains": 142,
+   "centroid_median": [
+    8.17,
+    1.72,
+    7.84
+   ],
+   "centroid_iqr": [
+    [
+     7.85,
+     1.38,
+     7.53
+    ],
+    [
+     8.68,
+     2.07,
+     8.2
+    ]
+   ],
+   "extent_p5": [
+    3.75,
+    -2.25,
+    3.75
+   ],
+   "extent_p95": [
+    15.75,
+    6.0,
+    14.25
+   ],
+   "pca_sd": [
+    4.92,
+    2.06,
+    1.69
+   ],
+   "pca_axes": [
+    [
+     -0.708,
+     -0.325,
+     -0.627
+    ],
+    [
+     0.222,
+     -0.945,
+     0.239
+    ],
+    [
+     -0.67,
+     0.031,
+     0.741
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 152.5078125,
+    "q1": 131.625,
+    "q3": 167.6953125,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 350.3671875,
+    "q1": 326.3203125,
+    "q3": 366.50390625
+   },
+   "lining_residues_ge50pct": [
+    "PHE57",
+    "ASP76",
+    "GLN79",
+    "ASN104",
+    "ARG105",
+    "ARG106",
+    "PRO107",
+    "PHE108",
+    "SER119",
+    "ILE120",
+    "ALA121",
+    "GLU122",
+    "ILE223",
+    "THR224",
+    "PRO227",
+    "ILE301",
+    "ALA370",
+    "ARG372",
+    "LEU373",
+    "GLU374",
+    "ARG375",
+    "VAL393",
+    "ARG440"
+   ],
+   "lining_residue_freq": {
+    "TYR53": 0.4,
+    "PHE57": 0.82,
+    "ASP76": 0.98,
+    "GLN79": 0.95,
+    "ASN104": 0.92,
+    "ARG105": 1.0,
+    "ARG106": 1.0,
+    "PRO107": 1.0,
+    "PHE108": 1.0,
+    "SER119": 1.0,
+    "ILE120": 0.98,
+    "ALA121": 0.89,
+    "GLU122": 0.91,
+    "PHE215": 0.41,
+    "ILE223": 0.69,
+    "THR224": 0.97,
+    "PRO227": 0.92,
+    "ILE230": 0.45,
+    "PHE241": 0.22,
+    "ILE301": 0.99,
+    "PHE304": 0.49,
+    "ALA305": 0.29,
+    "ALA370": 0.62,
+    "ARG372": 1.0,
+    "LEU373": 1.0,
+    "GLU374": 1.0,
+    "ARG375": 0.96,
+    "VAL376": 0.25,
+    "VAL393": 0.5,
+    "ARG440": 0.87
+   }
+  },
+  "polar_FG": {
+   "description": "Arg212, Asp214, Thr224 polar cluster",
+   "seed_residues": [
+    212,
+    214,
+    224
+   ],
+   "n_chains": 80,
+   "centroid_median": [
+    7.06,
+    4.12,
+    12.5
+   ],
+   "centroid_iqr": [
+    [
+     5.6,
+     3.6,
+     10.72
+    ],
+    [
+     8.27,
+     4.62,
+     15.25
+    ]
+   ],
+   "extent_p5": [
+    -7.5,
+    0.0,
+    6.0
+   ],
+   "extent_p95": [
+    16.5,
+    7.5,
+    17.25
+   ],
+   "pca_sd": [
+    7.64,
+    3.96,
+    2.13
+   ],
+   "pca_axes": [
+    [
+     -0.977,
+     -0.106,
+     -0.184
+    ],
+    [
+     -0.206,
+     0.265,
+     0.942
+    ],
+    [
+     0.051,
+     -0.958,
+     0.281
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 66.8671875,
+    "q1": 47.671875,
+    "q3": 89.54296875,
+    "n": 80
+   },
+   "volume_ses_like_A3": {
+    "median": 203.1328125,
+    "q1": 156.515625,
+    "q3": 260.40234375
+   },
+   "lining_residues_ge50pct": [
+    "ILE50",
+    "TYR53",
+    "PHE57",
+    "ASP76",
+    "GLY77",
+    "GLN78",
+    "GLN79",
+    "ARG106",
+    "PRO107",
+    "PHE108",
+    "ARG212",
+    "PHE213",
+    "PHE215",
+    "LEU216",
+    "PHE220",
+    "LEU221",
+    "ILE223",
+    "THR224",
+    "PRO227",
+    "PHE304",
+    "THR309",
+    "ILE369",
+    "ALA370",
+    "LEU482"
+   ],
+   "lining_residue_freq": {
+    "ILE50": 0.69,
+    "TYR53": 0.84,
+    "PHE57": 0.72,
+    "ASP76": 0.96,
+    "GLY77": 0.53,
+    "GLN78": 0.72,
+    "GLN79": 0.81,
+    "ARG106": 0.99,
+    "PRO107": 0.75,
+    "PHE108": 0.72,
+    "LEU211": 0.31,
+    "ARG212": 0.79,
+    "PHE213": 0.96,
+    "ASP214": 0.29,
+    "PHE215": 0.96,
+    "LEU216": 0.56,
+    "PHE220": 0.84,
+    "LEU221": 0.71,
+    "ILE223": 0.96,
+    "THR224": 1.0,
+    "VAL225": 0.3,
+    "PRO227": 0.89,
+    "ILE230": 0.28,
+    "PHE304": 0.65,
+    "ALA305": 0.21,
+    "GLU308": 0.42,
+    "THR309": 0.54,
+    "SER312": 0.2,
+    "ILE369": 0.55,
+    "ALA370": 0.53,
+    "MET371": 0.38,
+    "GLY481": 0.38,
+    "LEU482": 0.76,
+    "GLN484": 0.25
+   }
+  },
+  "polar_E374": {
+   "description": "Glu374 (proximal-lateral acid, Arg375/Arg105 neighbourhood)",
+   "seed_residues": [
+    374
+   ],
+   "n_chains": 142,
+   "centroid_median": [
+    8.16,
+    4.93,
+    8.02
+   ],
+   "centroid_iqr": [
+    [
+     7.88,
+     4.62,
+     7.71
+    ],
+    [
+     8.36,
+     5.27,
+     8.35
+    ]
+   ],
+   "extent_p5": [
+    6.0,
+    3.0,
+    5.25
+   ],
+   "extent_p95": [
+    9.75,
+    7.5,
+    10.5
+   ],
+   "pca_sd": [
+    1.68,
+    1.39,
+    1.02
+   ],
+   "pca_axes": [
+    [
+     0.027,
+     0.466,
+     0.884
+    ],
+    [
+     -0.304,
+     0.846,
+     -0.437
+    ],
+    [
+     0.952,
+     0.257,
+     -0.164
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 50.625,
+    "q1": 40.921875,
+    "q3": 62.015625,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 98.71875,
+    "q1": 89.12109375,
+    "q3": 110.109375
+   },
+   "lining_residues_ge50pct": [
+    "PHE57",
+    "ARG105",
+    "ARG106",
+    "ALA370",
+    "ARG372",
+    "LEU373",
+    "GLU374"
+   ],
+   "lining_residue_freq": {
+    "PHE57": 0.88,
+    "ASP76": 0.46,
+    "ARG105": 1.0,
+    "ARG106": 1.0,
+    "PHE108": 0.39,
+    "PHE215": 0.39,
+    "ALA370": 0.73,
+    "ARG372": 1.0,
+    "LEU373": 1.0,
+    "GLU374": 1.0
+   }
+  },
+  "fg_channel": {
+   "description": "F-F' loop / F/G channel entry (Leu210, Leu211, Leu216)",
+   "seed_residues": [
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    216
+   ],
+   "n_chains": 81,
+   "centroid_median": [
+    2.23,
+    0.12,
+    13.32
+   ],
+   "centroid_iqr": [
+    [
+     -7.27,
+     -0.75,
+     11.71
+    ],
+    [
+     8.44,
+     8.25,
+     15.19
+    ]
+   ],
+   "extent_p5": [
+    -18.0,
+    -7.5,
+    8.25
+   ],
+   "extent_p95": [
+    5.25,
+    4.5,
+    16.5
+   ],
+   "pca_sd": [
+    8.7,
+    3.91,
+    2.05
+   ],
+   "pca_axes": [
+    [
+     -0.973,
+     -0.192,
+     0.126
+    ],
+    [
+     -0.125,
+     0.903,
+     0.411
+    ],
+    [
+     -0.192,
+     0.384,
+     -0.903
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 37.125,
+    "q1": 1.6875,
+    "q3": 66.65625,
+    "n": 81
+   },
+   "volume_ses_like_A3": {
+    "median": 99.5625,
+    "q1": 10.546875,
+    "q3": 274.640625
+   },
+   "lining_residues_ge50pct": [
+    "LEU210",
+    "LEU211",
+    "PHE215",
+    "LEU216",
+    "PHE241",
+    "PHE304",
+    "LEU482"
+   ],
+   "lining_residue_freq": {
+    "TYR53": 0.46,
+    "PHE57": 0.42,
+    "PHE108": 0.38,
+    "MET114": 0.26,
+    "LYS173": 0.32,
+    "ASP174": 0.32,
+    "GLY177": 0.27,
+    "ALA178": 0.27,
+    "PRO199": 0.25,
+    "VAL204": 0.27,
+    "LYS208": 0.36,
+    "LEU210": 0.58,
+    "LEU211": 0.62,
+    "ARG212": 0.3,
+    "PHE213": 0.44,
+    "PHE215": 0.52,
+    "LEU216": 0.58,
+    "PHE220": 0.21,
+    "LEU221": 0.44,
+    "THR224": 0.33,
+    "PHE241": 0.52,
+    "ILE300": 0.47,
+    "ILE301": 0.37,
+    "PHE304": 0.64,
+    "TYR307": 0.43,
+    "GLU308": 0.43,
+    "LEU482": 0.54,
+    "GLN484": 0.22
+   }
+  },
+  "upper_cavity_P2": {
+   "description": "upper cavity / channel mouth (2nd-ligand site of 2V0M, 8DYC, caffeine 8SO; Phe57, Phe219, Phe220, Asp217, Val240)",
+   "seed_residues": [
+    57,
+    76,
+    217,
+    219,
+    220,
+    221,
+    223,
+    239,
+    240
+   ],
+   "n_chains": 136,
+   "centroid_median": [
+    8.03,
+    5.38,
+    13.8
+   ],
+   "centroid_iqr": [
+    [
+     6.58,
+     4.61,
+     12.94
+    ],
+    [
+     10.19,
+     6.19,
+     14.29
+    ]
+   ],
+   "extent_p5": [
+    2.25,
+    -1.5,
+    9.75
+   ],
+   "extent_p95": [
+    14.25,
+    9.75,
+    18.0
+   ],
+   "pca_sd": [
+    3.58,
+    3.23,
+    2.49
+   ],
+   "pca_axes": [
+    [
+     -0.398,
+     -0.912,
+     -0.104
+    ],
+    [
+     -0.912,
+     0.405,
+     -0.069
+    ],
+    [
+     -0.105,
+     -0.067,
+     0.992
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 45.984375,
+    "q1": 34.06640625,
+    "q3": 182.77734375,
+    "n": 136
+   },
+   "volume_ses_like_A3": {
+    "median": 153.5625,
+    "q1": 112.8515625,
+    "q3": 461.21484375
+   },
+   "lining_residues_ge50pct": [
+    "ILE50",
+    "TYR53",
+    "PHE57",
+    "ASP76",
+    "ARG106",
+    "PRO107",
+    "PHE108",
+    "GLY109",
+    "PHE215",
+    "LEU216",
+    "PHE220",
+    "LEU221",
+    "ILE223",
+    "THR224",
+    "PRO227",
+    "ILE230",
+    "ALA370",
+    "MET371",
+    "ARG372",
+    "GLU374",
+    "GLY481"
+   ],
+   "lining_residue_freq": {
+    "ILE50": 0.76,
+    "TYR53": 0.97,
+    "GLY56": 0.31,
+    "PHE57": 1.0,
+    "ASP76": 0.97,
+    "GLN78": 0.25,
+    "GLN79": 0.41,
+    "ARG106": 1.0,
+    "PRO107": 0.9,
+    "PHE108": 0.97,
+    "GLY109": 0.89,
+    "PHE213": 0.26,
+    "PHE215": 0.68,
+    "LEU216": 0.55,
+    "ASP217": 0.26,
+    "PRO218": 0.21,
+    "PHE220": 0.88,
+    "LEU221": 0.83,
+    "ILE223": 0.97,
+    "THR224": 1.0,
+    "PRO227": 0.91,
+    "ILE230": 0.91,
+    "VAL240": 0.47,
+    "PHE241": 0.41,
+    "ALA370": 0.82,
+    "MET371": 0.99,
+    "ARG372": 1.0,
+    "GLU374": 0.93,
+    "LEU479": 0.3,
+    "GLY480": 0.37,
+    "GLY481": 0.94,
+    "LEU482": 0.46
+   }
+  },
+  "surface_groove_P1": {
+   "description": "geometric sphere (r=7 A) around the progesterone/caffeine surface site (1W0F, 5A1P/R, 8SO1/2; Fe distance >15 A)",
+   "seed_residues": [],
+   "n_chains": 142,
+   "centroid_median": [
+    1.36,
+    -2.59,
+    22.07
+   ],
+   "centroid_iqr": [
+    [
+     0.99,
+     -2.96,
+     21.63
+    ],
+    [
+     1.79,
+     -2.31,
+     22.98
+    ]
+   ],
+   "extent_p5": [
+    -3.0,
+    -6.75,
+    18.0
+   ],
+   "extent_p95": [
+    6.0,
+    2.25,
+    26.25
+   ],
+   "pca_sd": [
+    3.39,
+    2.58,
+    1.94
+   ],
+   "pca_axes": [
+    [
+     -0.671,
+     0.509,
+     -0.54
+    ],
+    [
+     0.402,
+     0.861,
+     0.312
+    ],
+    [
+     0.623,
+     -0.008,
+     -0.782
+    ]
+   ],
+   "volume_probe_centre_A3": {
+    "median": 392.1328125,
+    "q1": 346.78125,
+    "q3": 452.35546875,
+    "n": 142
+   },
+   "volume_ses_like_A3": {
+    "median": 3.796875,
+    "q1": 0.0,
+    "q3": 48.515625
+   },
+   "lining_residues_ge50pct": [
+    "PRO110",
+    "LYS209",
+    "LEU211",
+    "ARG212",
+    "PHE213",
+    "ASP214",
+    "ASP217",
+    "PRO218",
+    "PHE219",
+    "PHE220",
+    "LEU233",
+    "ILE238",
+    "CYS239",
+    "VAL240",
+    "PHE241",
+    "PRO242",
+    "ARG243"
+   ],
+   "lining_residue_freq": {
+    "PRO110": 0.58,
+    "LYS209": 0.7,
+    "LEU210": 0.33,
+    "LEU211": 0.58,
+    "ARG212": 0.59,
+    "PHE213": 0.51,
+    "ASP214": 0.64,
+    "ASP217": 0.8,
+    "PRO218": 0.96,
+    "PHE219": 0.99,
+    "PHE220": 1.0,
+    "SER222": 0.47,
+    "LEU233": 0.65,
+    "ILE238": 0.96,
+    "CYS239": 0.99,
+    "VAL240": 0.96,
+    "PHE241": 0.93,
+    "PRO242": 0.97,
+    "ARG243": 0.75,
+    "GLU244": 0.25
+   }
+  }
+ }
+}

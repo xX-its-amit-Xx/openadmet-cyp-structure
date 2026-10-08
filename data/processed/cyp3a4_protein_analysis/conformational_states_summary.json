@@ -1,0 +1,243 @@
+{
+ "Arg212": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 2.5,
+  "n_modelled": 83,
+  "n_not_modelled": 59,
+  "n_states_ge5": 5,
+  "association_with_class": {
+   "n_entries": 69,
+   "V": 0.4505354625134441,
+   "p": 0.00024993751562109475,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Phe215": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 1.8,
+  "n_modelled": 92,
+  "n_not_modelled": 50,
+  "n_states_ge5": 2,
+  "association_with_class": {
+   "n_entries": 79,
+   "V": 0.2743834036696264,
+   "p": 0.06798300424893776,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Phe304": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 1.8,
+  "n_modelled": 142,
+  "n_not_modelled": 0,
+  "n_states_ge5": 3,
+  "association_with_class": {
+   "n_entries": 120,
+   "V": 0.3922798126004709,
+   "p": 0.00024993751562109475,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Leu210": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 1.8,
+  "n_modelled": 111,
+  "n_not_modelled": 31,
+  "n_states_ge5": 3,
+  "association_with_class": {
+   "n_entries": 91,
+   "V": 0.25696441044399626,
+   "p": 0.037740564858785304,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Phe108": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 1.8,
+  "n_modelled": 141,
+  "n_not_modelled": 1,
+  "n_states_ge5": 2,
+  "association_with_class": {
+   "n_entries": 119,
+   "V": 0.1700792621031254,
+   "p": 0.298175456135966,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Ser119": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 1.5,
+  "n_modelled": 142,
+  "n_not_modelled": 0,
+  "n_states_ge5": 2,
+  "association_with_class": {
+   "n_entries": 120,
+   "V": 0.0713642066756166,
+   "p": 1.0,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "Arg106": {
+  "kind": "side_chain",
+  "linkage": "average",
+  "threshold_A": 2.5,
+  "n_modelled": 142,
+  "n_not_modelled": 0,
+  "n_states_ge5": 1,
+  "association_with_class": {
+   "n_entries": 120,
+   "V": null,
+   "p": null
+  }
+ },
+ "BC_loop_98_121": {
+  "kind": "loop",
+  "residues": "98-121",
+  "n_ordered": 141,
+  "n_disordered_or_missing": 1,
+  "chosen_k": 2,
+  "silhouette": 0.22832582568256407,
+  "silhouette_by_k": {
+   "2": 0.228,
+   "3": 0.189,
+   "4": 0.178,
+   "5": 0.174,
+   "6": 0.17
+  },
+  "gaussian_null_best_silhouette_p95": 0.29133446676534663,
+  "between_state_rmsd_CA_A": {
+   "BC_loop_98_121_L1-BC_loop_98_121_L2": 0.845082165828406
+  },
+  "association_with_class": {
+   "n_entries": 119,
+   "V": 0.3007247861078282,
+   "p": 0.009747563109222694,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "FG_loop_207_221": {
+  "kind": "loop",
+  "residues": "207-221",
+  "n_ordered": 79,
+  "n_disordered_or_missing": 63,
+  "chosen_k": 3,
+  "silhouette": 0.6303473316846994,
+  "silhouette_by_k": {
+   "2": 0.554,
+   "3": 0.63,
+   "4": 0.665,
+   "5": 0.548,
+   "6": 0.29
+  },
+  "gaussian_null_best_silhouette_p95": 0.3468879552138346,
+  "between_state_rmsd_CA_A": {
+   "FG_loop_207_221_L1-FG_loop_207_221_L2": 3.9596271452629854,
+   "FG_loop_207_221_L1-FG_loop_207_221_L3": 4.659064397906528,
+   "FG_loop_207_221_L2-FG_loop_207_221_L3": 6.146900163330192
+  },
+  "association_with_class": {
+   "n_entries": 67,
+   "V": 0.3164938390685515,
+   "p": 0.0427393151712072,
+   "classes_tested": [
+    "apo",
+    "coord_azole_pyridine",
+    "noncoord_typeI",
+    "peripheral_only"
+   ]
+  }
+ },
+ "FG_order_by_class": {
+  "apo": {
+   "ordered": 7,
+   "disordered": 2
+  },
+  "peripheral_only": {
+   "ordered": 4,
+   "disordered": 0
+  },
+  "coord_azole_pyridine": {
+   "ordered": 54,
+   "disordered": 53
+  },
+  "noncoord_typeI": {
+   "ordered": 14,
+   "disordered": 6
+  },
+  "coord_other_N": {
+   "ordered": 0,
+   "disordered": 1
+  },
+  "coord_O_S": {
+   "ordered": 0,
+   "disordered": 1
+  }
+ },
+ "FG_order_by_chemclass": {
+  "none": {
+   "ordered": 7,
+   "disordered": 2
+  },
+  "steroid_lipophilic": {
+   "ordered": 4,
+   "disordered": 0
+  },
+  "other_druglike": {
+   "ordered": 24,
+   "disordered": 21
+  },
+  "peptidomimetic_macrocycle": {
+   "ordered": 28,
+   "disordered": 35
+  },
+  "planar_polyaromatic": {
+   "ordered": 9,
+   "disordered": 2
+  },
+  "charged_ionisable": {
+   "ordered": 7,
+   "disordered": 3
+  }
+ }
+}

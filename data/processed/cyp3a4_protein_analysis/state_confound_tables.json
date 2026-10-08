@@ -1,0 +1,310 @@
+{
+ "FG_state|all|by_space_group": {
+  "FG_loop_207_221_L1": {
+   "C 1 2 1": 0,
+   "C 2 2 21": 0,
+   "I 1 2 1": 0,
+   "I 2 2 2": 45,
+   "P 21 21 21": 0,
+   "P 31": 0
+  },
+  "FG_loop_207_221_L2": {
+   "C 1 2 1": 15,
+   "C 2 2 21": 0,
+   "I 1 2 1": 2,
+   "I 2 2 2": 5,
+   "P 21 21 21": 0,
+   "P 31": 4
+  },
+  "FG_loop_207_221_L3": {
+   "C 1 2 1": 1,
+   "C 2 2 21": 0,
+   "I 1 2 1": 0,
+   "I 2 2 2": 4,
+   "P 21 21 21": 3,
+   "P 31": 0
+  },
+  "disordered/missing": {
+   "C 1 2 1": 8,
+   "C 2 2 21": 2,
+   "I 1 2 1": 0,
+   "I 2 2 2": 53,
+   "P 21 21 21": 0,
+   "P 31": 0
+  }
+ },
+ "FG_state|all|by_era": {
+  "FG_loop_207_221_L1": {
+   "2011-2017": 20,
+   "2018-2022": 9,
+   "<=2010": 4,
+   ">=2023": 12
+  },
+  "FG_loop_207_221_L2": {
+   "2011-2017": 9,
+   "2018-2022": 13,
+   "<=2010": 4,
+   ">=2023": 0
+  },
+  "FG_loop_207_221_L3": {
+   "2011-2017": 4,
+   "2018-2022": 1,
+   "<=2010": 0,
+   ">=2023": 3
+  },
+  "disordered/missing": {
+   "2011-2017": 5,
+   "2018-2022": 34,
+   "<=2010": 4,
+   ">=2023": 20
+  }
+ },
+ "FG_state|all|by_method": {
+  "FG_loop_207_221_L1": {
+   "X-RAY DIFFRACTION": 45
+  },
+  "FG_loop_207_221_L2": {
+   "X-RAY DIFFRACTION": 26
+  },
+  "FG_loop_207_221_L3": {
+   "X-RAY DIFFRACTION": 8
+  },
+  "disordered/missing": {
+   "X-RAY DIFFRACTION": 63
+  }
+ },
+ "FG_state|all|by_chemclass": {
+  "FG_loop_207_221_L1": {
+   "charged_ionisable": 7,
+   "none": 7,
+   "other_druglike": 16,
+   "peptidomimetic_macrocycle": 6,
+   "planar_polyaromatic": 5,
+   "steroid_lipophilic": 4
+  },
+  "FG_loop_207_221_L2": {
+   "charged_ionisable": 0,
+   "none": 0,
+   "other_druglike": 8,
+   "peptidomimetic_macrocycle": 18,
+   "planar_polyaromatic": 0,
+   "steroid_lipophilic": 0
+  },
+  "FG_loop_207_221_L3": {
+   "charged_ionisable": 0,
+   "none": 0,
+   "other_druglike": 0,
+   "peptidomimetic_macrocycle": 4,
+   "planar_polyaromatic": 4,
+   "steroid_lipophilic": 0
+  },
+  "disordered/missing": {
+   "charged_ionisable": 3,
+   "none": 2,
+   "other_druglike": 21,
+   "peptidomimetic_macrocycle": 35,
+   "planar_polyaromatic": 2,
+   "steroid_lipophilic": 0
+  }
+ },
+ "FG_state|coord_azole_pyridine only|by_space_group": {
+  "FG_loop_207_221_L1": {
+   "C 1 2 1": 0,
+   "I 1 2 1": 0,
+   "I 2 2 2": 24,
+   "P 31": 0
+  },
+  "FG_loop_207_221_L2": {
+   "C 1 2 1": 15,
+   "I 1 2 1": 2,
+   "I 2 2 2": 5,
+   "P 31": 4
+  },
+  "FG_loop_207_221_L3": {
+   "C 1 2 1": 0,
+   "I 1 2 1": 0,
+   "I 2 2 2": 4,
+   "P 31": 0
+  },
+  "disordered/missing": {
+   "C 1 2 1": 6,
+   "I 1 2 1": 0,
+   "I 2 2 2": 47,
+   "P 31": 0
+  }
+ },
+ "FG_state|coord_azole_pyridine only|by_era": {
+  "FG_loop_207_221_L1": {
+   "2011-2017": 11,
+   "2018-2022": 5,
+   "<=2010": 1,
+   ">=2023": 7
+  },
+  "FG_loop_207_221_L2": {
+   "2011-2017": 9,
+   "2018-2022": 13,
+   "<=2010": 4,
+   ">=2023": 0
+  },
+  "FG_loop_207_221_L3": {
+   "2011-2017": 1,
+   "2018-2022": 0,
+   "<=2010": 0,
+   ">=2023": 3
+  },
+  "disordered/missing": {
+   "2011-2017": 4,
+   "2018-2022": 28,
+   "<=2010": 2,
+   ">=2023": 19
+  }
+ },
+ "FG_state|coord_azole_pyridine only|by_method": {
+  "FG_loop_207_221_L1": {
+   "X-RAY DIFFRACTION": 24
+  },
+  "FG_loop_207_221_L2": {
+   "X-RAY DIFFRACTION": 26
+  },
+  "FG_loop_207_221_L3": {
+   "X-RAY DIFFRACTION": 4
+  },
+  "disordered/missing": {
+   "X-RAY DIFFRACTION": 53
+  }
+ },
+ "FG_state|coord_azole_pyridine only|by_chemclass": {
+  "FG_loop_207_221_L1": {
+   "charged_ionisable": 6,
+   "other_druglike": 10,
+   "peptidomimetic_macrocycle": 4,
+   "planar_polyaromatic": 4
+  },
+  "FG_loop_207_221_L2": {
+   "charged_ionisable": 0,
+   "other_druglike": 8,
+   "peptidomimetic_macrocycle": 18,
+   "planar_polyaromatic": 0
+  },
+  "FG_loop_207_221_L3": {
+   "charged_ionisable": 0,
+   "other_druglike": 0,
+   "peptidomimetic_macrocycle": 3,
+   "planar_polyaromatic": 1
+  },
+  "disordered/missing": {
+   "charged_ionisable": 2,
+   "other_druglike": 20,
+   "peptidomimetic_macrocycle": 29,
+   "planar_polyaromatic": 2
+  }
+ },
+ "BC_state|all|by_space_group": {
+  "BC_loop_98_121_L1": {
+   "C 1 2 1": 21,
+   "C 2 2 21": 2,
+   "I 1 2 1": 2,
+   "I 2 2 2": 56,
+   "P 21 21 21": 3,
+   "P 31": 0
+  },
+  "BC_loop_98_121_L2": {
+   "C 1 2 1": 3,
+   "C 2 2 21": 0,
+   "I 1 2 1": 0,
+   "I 2 2 2": 50,
+   "P 21 21 21": 0,
+   "P 31": 4
+  }
+ },
+ "BC_state|all|by_era": {
+  "BC_loop_98_121_L1": {
+   "2011-2017": 15,
+   "2018-2022": 48,
+   "<=2010": 7,
+   ">=2023": 14
+  },
+  "BC_loop_98_121_L2": {
+   "2011-2017": 23,
+   "2018-2022": 9,
+   "<=2010": 5,
+   ">=2023": 20
+  }
+ },
+ "BC_state|all|by_method": {
+  "BC_loop_98_121_L1": {
+   "X-RAY DIFFRACTION": 84
+  },
+  "BC_loop_98_121_L2": {
+   "X-RAY DIFFRACTION": 57
+  }
+ },
+ "BC_state|all|by_chemclass": {
+  "BC_loop_98_121_L1": {
+   "charged_ionisable": 6,
+   "none": 5,
+   "other_druglike": 29,
+   "peptidomimetic_macrocycle": 37,
+   "planar_polyaromatic": 7,
+   "steroid_lipophilic": 0
+  },
+  "BC_loop_98_121_L2": {
+   "charged_ionisable": 4,
+   "none": 4,
+   "other_druglike": 16,
+   "peptidomimetic_macrocycle": 25,
+   "planar_polyaromatic": 4,
+   "steroid_lipophilic": 4
+  }
+ },
+ "BC_state|coord_azole_pyridine only|by_space_group": {
+  "BC_loop_98_121_L1": {
+   "C 1 2 1": 18,
+   "I 1 2 1": 2,
+   "I 2 2 2": 48,
+   "P 31": 0
+  },
+  "BC_loop_98_121_L2": {
+   "C 1 2 1": 3,
+   "I 1 2 1": 0,
+   "I 2 2 2": 31,
+   "P 31": 4
+  }
+ },
+ "BC_state|coord_azole_pyridine only|by_era": {
+  "BC_loop_98_121_L1": {
+   "2011-2017": 9,
+   "2018-2022": 42,
+   "<=2010": 4,
+   ">=2023": 13
+  },
+  "BC_loop_98_121_L2": {
+   "2011-2017": 16,
+   "2018-2022": 4,
+   "<=2010": 3,
+   ">=2023": 15
+  }
+ },
+ "BC_state|coord_azole_pyridine only|by_method": {
+  "BC_loop_98_121_L1": {
+   "X-RAY DIFFRACTION": 68
+  },
+  "BC_loop_98_121_L2": {
+   "X-RAY DIFFRACTION": 38
+  }
+ },
+ "BC_state|coord_azole_pyridine only|by_chemclass": {
+  "BC_loop_98_121_L1": {
+   "charged_ionisable": 6,
+   "other_druglike": 29,
+   "peptidomimetic_macrocycle": 30,
+   "planar_polyaromatic": 3
+  },
+  "BC_loop_98_121_L2": {
+   "charged_ionisable": 2,
+   "other_druglike": 9,
+   "peptidomimetic_macrocycle": 23,
+   "planar_polyaromatic": 4
+  }
+ }
+}

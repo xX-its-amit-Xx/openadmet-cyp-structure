@@ -1,0 +1,226 @@
+{
+ "FG_state|all": {
+  "n_entries": 120,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.2925026929007439,
+  "p_plain": 0.002999000333222259,
+  "p_within_form_shuffle": 0.0026657780739753416,
+  "V_state_vs_spacegroup": 0.491210510213665,
+  "n_space_groups": 6
+ },
+ "FG_state|I 2 2 2 only": {
+  "n_entries": 105,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.28255096023401294,
+  "p_plain": 0.014661779406864379,
+  "p_within_form_shuffle": 0.013662112629123625,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "BC_state|all": {
+  "n_entries": 119,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.3007247861078282,
+  "p_plain": 0.009330223258913695,
+  "p_within_form_shuffle": 0.009996667777407531,
+  "V_state_vs_spacegroup": 0.2867105819062327,
+  "n_space_groups": 6
+ },
+ "BC_state|I 2 2 2 only": {
+  "n_entries": 104,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.3430178445968586,
+  "p_plain": 0.0016661112962345886,
+  "p_within_form_shuffle": 0.002999000333222259,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Arg212|all": {
+  "n_entries": 69,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.4505354625134441,
+  "p_plain": 0.0003332222592469177,
+  "p_within_form_shuffle": 0.0006664445184938354,
+  "V_state_vs_spacegroup": 0.3914702003332026,
+  "n_space_groups": 6
+ },
+ "Arg212|I 2 2 2 only": {
+  "n_entries": 55,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.4298722854056524,
+  "p_plain": 0.01166277907364212,
+  "p_within_form_shuffle": 0.013328890369876709,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Phe215|all": {
+  "n_entries": 79,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.2743834036696264,
+  "p_plain": 0.06831056314561813,
+  "p_within_form_shuffle": 0.042652449183605466,
+  "V_state_vs_spacegroup": 0.5196921397134269,
+  "n_space_groups": 5
+ },
+ "Phe215|I 2 2 2 only": {
+  "n_entries": 66,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.22449280236002406,
+  "p_plain": 0.3288903698767078,
+  "p_within_form_shuffle": 0.31322892369210265,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Phe304|all": {
+  "n_entries": 120,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.3922798126004709,
+  "p_plain": 0.0003332222592469177,
+  "p_within_form_shuffle": 0.0003332222592469177,
+  "V_state_vs_spacegroup": 0.3452627249014136,
+  "n_space_groups": 6
+ },
+ "Phe304|I 2 2 2 only": {
+  "n_entries": 105,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.392313805187893,
+  "p_plain": 0.0003332222592469177,
+  "p_within_form_shuffle": 0.0003332222592469177,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Leu210|all": {
+  "n_entries": 91,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.25696441044399626,
+  "p_plain": 0.03732089303565478,
+  "p_within_form_shuffle": 0.046317894035321557,
+  "V_state_vs_spacegroup": 0.4151299838642305,
+  "n_space_groups": 6
+ },
+ "Leu210|I 2 2 2 only": {
+  "n_entries": 77,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.2453858124487964,
+  "p_plain": 0.12462512495834721,
+  "p_within_form_shuffle": 0.13695434855048316,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Phe108|all": {
+  "n_entries": 119,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.1700792621031254,
+  "p_plain": 0.2975674775074975,
+  "p_within_form_shuffle": 0.39986671109630123,
+  "V_state_vs_spacegroup": 0.36118538405755674,
+  "n_space_groups": 6
+ },
+ "Phe108|I 2 2 2 only": {
+  "n_entries": 104,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.1917528045035087,
+  "p_plain": 0.26991002999000335,
+  "p_within_form_shuffle": 0.2782405864711763,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ },
+ "Ser119|all": {
+  "n_entries": 120,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.0713642066756166,
+  "p_plain": 1.0,
+  "p_within_form_shuffle": 1.0,
+  "V_state_vs_spacegroup": 0.4438678108855977,
+  "n_space_groups": 6
+ },
+ "Ser119|I 2 2 2 only": {
+  "n_entries": 105,
+  "classes": [
+   "apo",
+   "coord_azole_pyridine",
+   "noncoord_typeI",
+   "peripheral_only"
+  ],
+  "V_state_vs_class": 0.1112485398724962,
+  "p_plain": 0.76107964011996,
+  "p_within_form_shuffle": 0.7620793068977008,
+  "V_state_vs_spacegroup": null,
+  "n_space_groups": 1
+ }
+}
