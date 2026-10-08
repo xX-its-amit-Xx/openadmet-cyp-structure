@@ -1,0 +1,30 @@
+{
+ "PC": {
+  "n": 160,
+  "holds": 0.838,
+  "chance": 0.837,
+  "margin": 0.0,
+  "K1_pass": false
+ },
+ "C2": {
+  "n": 160,
+  "holds": 0.725,
+  "chance": 0.25,
+  "margin": 0.475,
+  "K1_pass": true
+ },
+ "T1": {
+  "n": 224,
+  "holds": 0.839,
+  "chance": 0.839,
+  "margin": 0.0,
+  "K1_pass": false
+ },
+ "T2": {
+  "n": 41,
+  "holds": 0.268,
+  "chance": 0.268,
+  "margin": 0.0,
+  "K1_pass": false
+ }
+}

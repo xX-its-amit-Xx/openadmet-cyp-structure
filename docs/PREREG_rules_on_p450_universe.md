@@ -48,3 +48,13 @@ AND selection gain (argmax-feature pose minus mean pose, ties random over 64 dra
 ## Expectation (stated in advance)
 Anchor-local features have failed throughout this repo (FINDING 010, 014, 025). I expect PC to pass and T1, T2, C2 to land at the noise floor, with T2 the only one
 with a conceptual reason to differ, since it is the only rule keyed to the LIGAND's chemistry (the sites) rather than to the iron geometry.
+
+---
+## AMENDMENT A1 — 2026-10-08, made after seeing the FIRST K1 output and before any rerun or any pose-level number
+**What happened:** the first K1 run (`scripts/structure/rules_p450_k1.py`) used the null written above, a random rigid rotation about Fe. For PC, T1 and T2
+the rule is a window on the Fe-ligand DISTANCE, which a rotation about Fe cannot change, so the "chance" level equalled the true-pose rate to three digits
+(PC 83.8% vs 83.7%, T1 83.9% vs 83.9%, T2 26.8% vs 26.8%). A null identical to the observation is a degenerate null, not a result, so no K1 verdict is drawn from that run.
+**Amendment:** the K1 null becomes a random rigid rotation about the LIGAND'S OWN CENTROID (centroid position relative to Fe unchanged, orientation randomised) for PC, T1
+and T2, and stays a rotation about Fe for C2 (whose feature is the centroid azimuth, which a rotation about the centroid cannot change). This is the pairing the rules agent's gate
+already used. The thresholds (60% holds and a 20-point margin) are unchanged. This amendment was written because of the degeneracy, not because of which rules passed.
+The first run's table is kept for the record in `data/processed/rules_p450/k1_summary_FIRST_RUN_degenerate_null.json`.
