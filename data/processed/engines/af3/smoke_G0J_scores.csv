@@ -1,0 +1,3 @@
+engine,ligand,sample,cls,pdb,fe_nearest_N,fe_nearest_any,sg_fe,lddt_pli,bisy_rmsd,pb_status,pb_n_failed,pb_failed
+alphafold3,G0J,sample_0.cif,type_II_coordinated,6DA8,2.3326433503645596,2.3326433503645596,1.791125344580887,0.7056555269922878,2.5460558454570017,pass,0,
+alphafold3,G0J,sample_1.cif,type_II_coordinated,6DA8,2.273119002604131,2.273119002604131,1.7618027698922487,0.7326478149100257,2.144911802229242,pass,0,

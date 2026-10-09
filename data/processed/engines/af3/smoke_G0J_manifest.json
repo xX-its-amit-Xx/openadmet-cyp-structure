@@ -1,0 +1,138 @@
+{
+ "ligand_id": "G0J",
+ "smiles": "CC(C)(C)OC(=O)N[C@@H](Cc1ccccc1)CN[C@H](Cc2ccccc2)C(=O)NCc3cccnc3",
+ "engine": "alphafold3",
+ "package": "alphafold3 v3.0.4 (85c4d20)",
+ "weights": "af3.bin",
+ "weights_sha256": "0df2fb01e7e14ef6cba485bf13251e9ff5fb78531383f560627446b7891a453a",
+ "seeds": [
+  101
+ ],
+ "samples_per_seed": 2,
+ "n_samples": 2,
+ "heme_bonded_cys442_sg_fe": true,
+ "msa": "/scratch/shenoy.am/engines/af3/data/cyp3a4.a3m",
+ "msa_sha256": "c38c6d523fe525b474d71ece4ee3848430789c38274d7797a7119b0243ed7a07",
+ "data_pipeline": false,
+ "recycles": 10,
+ "flash_attention": "triton",
+ "wall_seconds_total_incl_load_compile": 374.2,
+ "wall_seconds_per_sample_incl_load_compile": 187.1,
+ "samples": [
+  {
+   "sample": 0,
+   "seed": 101,
+   "native_sample_index": 0,
+   "scores": {
+    "chain_iptm": [
+     0.9,
+     0.85,
+     0.77
+    ],
+    "chain_pair_iptm": [
+     [
+      0.9,
+      0.98,
+      0.83
+     ],
+     [
+      0.98,
+      0.83,
+      0.71
+     ],
+     [
+      0.83,
+      0.71,
+      0.37
+     ]
+    ],
+    "chain_pair_pae_min": [
+     [
+      0.76,
+      0.84,
+      1.59
+     ],
+     [
+      0.83,
+      0.76,
+      1.68
+     ],
+     [
+      2.82,
+      1.82,
+      0.76
+     ]
+    ],
+    "chain_ptm": [
+     0.9,
+     0.83,
+     0.37
+    ],
+    "fraction_disordered": 0.03,
+    "has_clash": 0.0,
+    "iptm": 0.91,
+    "ptm": 0.91,
+    "ranking_score": 0.92
+   },
+   "ranking_score": 0.92
+  },
+  {
+   "sample": 1,
+   "seed": 101,
+   "native_sample_index": 1,
+   "scores": {
+    "chain_iptm": [
+     0.92,
+     0.86,
+     0.8
+    ],
+    "chain_pair_iptm": [
+     [
+      0.9,
+      0.98,
+      0.86
+     ],
+     [
+      0.98,
+      0.83,
+      0.74
+     ],
+     [
+      0.86,
+      0.74,
+      0.4
+     ]
+    ],
+    "chain_pair_pae_min": [
+     [
+      0.76,
+      0.85,
+      1.4
+     ],
+     [
+      0.83,
+      0.76,
+      1.55
+     ],
+     [
+      2.38,
+      1.61,
+      0.76
+     ]
+    ],
+    "chain_ptm": [
+     0.9,
+     0.83,
+     0.4
+    ],
+    "fraction_disordered": 0.03,
+    "has_clash": 0.0,
+    "iptm": 0.92,
+    "ptm": 0.91,
+    "ranking_score": 0.93
+   },
+   "ranking_score": 0.93
+  }
+ ],
+ "note": "smoke test manifest; produced by run_af3.py, chain_ids dropped and ranking_score back-filled post hoc (runner patched afterwards)"
+}
