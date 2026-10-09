@@ -1,0 +1,93 @@
+{
+ "crystal": "/scratch/shenoy.am/engines/openbind0/in/ref/6DA8.cif",
+ "crystal_ligand": "G0J",
+ "smoke_ligand_only": true,
+ "samples": [
+  {
+   "file": "sample_0.cif",
+   "seed": 42,
+   "diffusion_sample": 1,
+   "steering": false,
+   "n_protein_atoms": 4033,
+   "heme_present": true,
+   "n_lig_heavy": 36,
+   "lig_formula_matches_smiles": true,
+   "lig_residue": "LIG0",
+   "fe_sg_A": 2.266,
+   "fe_nearest_donor_A": 2.223,
+   "fe_nearest_donor_elem": "N",
+   "sg_fe_donor_deg": 174.7,
+   "fe_nearest_any_ligand_atom_A": 2.223,
+   "min_lig_protein_dist_A": 1.725,
+   "n_lig_protein_contacts_lt2.2A": 4,
+   "mapping_found": true,
+   "lddt_pli": 0.4312,
+   "bisy_rmsd_A": 5.61,
+   "ca_fit_rmsd_A": 1.12,
+   "n_ca_shared_with_crystal": 451,
+   "posebusters": {
+    "status": "FAIL",
+    "n_checks": 22,
+    "failed": [
+     "minimum_distance_to_protein"
+    ]
+   },
+   "scores": {
+    "sample_ranking_score": 0.955877,
+    "ptm": 0.91794,
+    "iptm": 0.947965,
+    "avg_plddt": 87.470131,
+    "gpde": 0.491696,
+    "has_clash": 0.0,
+    "bespoke_iptm": {
+     "(A, H)": 0.841328,
+     "(A, L)": 0.796874,
+     "(H, L)": 0.841328
+    }
+   }
+  },
+  {
+   "file": "sample_1.cif",
+   "seed": 42,
+   "diffusion_sample": 2,
+   "steering": false,
+   "n_protein_atoms": 4033,
+   "heme_present": true,
+   "n_lig_heavy": 36,
+   "lig_formula_matches_smiles": true,
+   "lig_residue": "LIG0",
+   "fe_sg_A": 2.257,
+   "fe_nearest_donor_A": 2.177,
+   "fe_nearest_donor_elem": "N",
+   "sg_fe_donor_deg": 177.0,
+   "fe_nearest_any_ligand_atom_A": 2.177,
+   "min_lig_protein_dist_A": 1.65,
+   "n_lig_protein_contacts_lt2.2A": 1,
+   "mapping_found": true,
+   "lddt_pli": 0.4479,
+   "bisy_rmsd_A": 5.73,
+   "ca_fit_rmsd_A": 1.021,
+   "n_ca_shared_with_crystal": 451,
+   "posebusters": {
+    "status": "FAIL",
+    "n_checks": 22,
+    "failed": [
+     "minimum_distance_to_protein"
+    ]
+   },
+   "scores": {
+    "sample_ranking_score": 0.952132,
+    "ptm": 0.914938,
+    "iptm": 0.944035,
+    "avg_plddt": 87.253937,
+    "gpde": 0.497137,
+    "has_clash": 0.0,
+    "bespoke_iptm": {
+     "(A, H)": 0.83558,
+     "(A, L)": 0.785765,
+     "(H, L)": 0.83558
+    }
+   }
+  }
+ ]
+}

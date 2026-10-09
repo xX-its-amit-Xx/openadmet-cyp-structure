@@ -1,0 +1,99 @@
+{
+ "ligand_id": "G0J",
+ "smiles": "CC(C)(C)OC(=O)N[C@@H](Cc1ccccc1)CN[C@H](Cc2ccccc2)C(=O)NCc3cccnc3",
+ "engine": "OpenBind-0 (OpenFold3 architecture)",
+ "checkpoint": "/scratch/shenoy.am/engines/openbind0/cache/of3-ob-2025-06-30-174k.pt",
+ "checkpoint_size_bytes": 2287872989,
+ "code_dir": "/scratch/shenoy.am/engines/openbind0/src/openfold-3-steer",
+ "code_commit": "fb82034182ca90a75e450f89326d7c36c633f5b5",
+ "steering": true,
+ "steering_settings": "dataset_config_kwargs.steering.enabled=True (defaults otherwise)",
+ "seeds": [
+  42
+ ],
+ "n_samples_per_seed": 2,
+ "n_samples_written": 2,
+ "heme_covalent_bond_to_Cys442": false,
+ "heme_note": "OpenFold3 inference has no covalent-bond input; HEM is an unbonded CCD ligand",
+ "msa": "/scratch/shenoy.am/engines/openbind0/in/msa_A/cfdb_hits.a3m",
+ "templates": false,
+ "msa_server": false,
+ "chains": {
+  "A": "CYP3A4 P08684 503 aa",
+  "H": "HEM",
+  "L": "ligand"
+ },
+ "batch_wall_time_s": 104.5,
+ "batch_n_ligands": 1,
+ "batch_wall_per_ligand_s": 104.5,
+ "batch_peak_gpu_memory_MiB": 9457,
+ "raw_dir": "/scratch/shenoy.am/engines/openbind0/out_steer/_raw/raw_20261008_204313_steeron/pred/G0J",
+ "samples": [
+  {
+   "k": 0,
+   "seed": 42,
+   "diffusion_sample": 1,
+   "file": "sample_0.cif",
+   "scores": {
+    "avg_plddt": 87.442215,
+    "gpde": 0.488684,
+    "iptm": 0.948953,
+    "ptm": 0.917967,
+    "disorder": 0.027833,
+    "has_clash": 0.0,
+    "sample_ranking_score": 0.956672,
+    "chain_ptm": {
+     "A": 0.907099,
+     "H": 0.893455,
+     "L": 0.466348
+    },
+    "chain_pair_iptm": {
+     "(A, H)": 0.987069,
+     "(A, L)": 0.900543,
+     "(H, L)": 0.700725
+    },
+    "bespoke_iptm": {
+     "(A, H)": 0.843897,
+     "(A, L)": 0.800634,
+     "(H, L)": 0.843897
+    }
+   },
+   "seed_timing_s": {
+    "runtime_s": 37.965117225423455
+   }
+  },
+  {
+   "k": 1,
+   "seed": 42,
+   "diffusion_sample": 2,
+   "file": "sample_1.cif",
+   "scores": {
+    "avg_plddt": 87.296539,
+    "gpde": 0.491396,
+    "iptm": 0.945998,
+    "ptm": 0.915424,
+    "disorder": 0.027833,
+    "has_clash": 0.0,
+    "sample_ranking_score": 0.9538,
+    "chain_ptm": {
+     "A": 0.904674,
+     "H": 0.89291,
+     "L": 0.458771
+    },
+    "chain_pair_iptm": {
+     "(A, H)": 0.987218,
+     "(A, L)": 0.892079,
+     "(H, L)": 0.692955
+    },
+    "bespoke_iptm": {
+     "(A, H)": 0.840086,
+     "(A, L)": 0.792517,
+     "(H, L)": 0.840086
+    }
+   },
+   "seed_timing_s": {
+    "runtime_s": 37.965117225423455
+   }
+  }
+ ]
+}

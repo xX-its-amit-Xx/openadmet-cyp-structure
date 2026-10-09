@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Run OpenBind-0 (OpenFold3 architecture) on CYP3A4 + HEM + one ligand per query.
 
-Runs ON EXPLORER (inside the venv built by install.sh, with env.sh sourced), normally
+Runs ON EXPLORER (python/3.13.5 module + PYTHONPATH=$OB0/site built by slurm/install_ob0.sbatch, env.sh sourced), normally
 from the Slurm template in slurm/. Compute nodes have no internet: the weights, CCD and
-code must already be staged (see install.sh / README).
+code must already be staged (see slurm/install_ob0.sbatch / README).
 
     python run_ob0.py --ligands lig.json --n-samples 5 --seeds 42 43 --steering off \
         --out-root /scratch/shenoy.am/engines/openbind0/out
@@ -153,7 +153,7 @@ def main() -> int:
         return 0
 
     cmd = [
-        "run_openfold", "predict",
+        sys.executable, "-c", "from openfold3.run_openfold import cli; cli()", "predict",
         "--query-json", str(qjson),
         "--inference-ckpt-path", str(a.ckpt),
         "--num-diffusion-samples", str(a.n_samples),
