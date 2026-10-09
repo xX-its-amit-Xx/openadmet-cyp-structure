@@ -28,3 +28,18 @@ paired by ligand. Ties/null: >= 200,000 random-selection draws on the pilot popu
 
 ## Licences and hygiene
 AF3 weights are used under their non-commercial terms via the user's Kaggle account; AF3 outputs may not be used to train other models (we do not). No credentials printed. All caches, environments and weights live under `/scratch/shenoy.am/engines/`; HOME on Explorer is over quota (FINDING-adjacent note, memory `explorer-home-quota-full`).
+
+---
+## AMENDMENT A1 — 2026-10-08, written after the OpenBind-0 and OpenDDE bring-up reports and BEFORE any pilot prediction exists (the pilot job is still queued)
+**Problem found:** the validation ligands are PDB crystal complexes (released 2004 to 2025-12), and the candidate engines were trained on the PDB with different cutoffs:
+OpenDDE 2021-09-30, Boltz-2 about 2023-06-01, OpenBind-0 2025-06-30. Counts of validation structures released AFTER each cutoff (file `data/processed/validation_release_dates.csv`):
+OpenDDE 31 of 87 (9 of the 28 pilot), Boltz-2 24 of 87 (6 of 28), OpenBind-0 3 of 87 (2 of 28). A comparison on all ligands would favour later-cutoff engines if memorisation matters.
+**Measured memorisation check on Boltz-2 itself** (existing pool, no new engine): ligands released before its cutoff score 0.562, after 0.572 (n=63 vs 24, Mann-Whitney p=0.97; within Type II 0.578 vs 0.612, within Type I 0.478 vs 0.421, n=5 unseen).
+So there is no detectable memorisation effect for Boltz-2 on this set, which weakens the worry but does not remove it for other engines.
+**Amendment (applies to every decision rule above):**
+1. Every metric is reported on ALL pilot ligands and, separately, on ligands UNSEEN by both the engine and Boltz-2 (release date after max(engine cutoff, 2023-06-01)).
+2. The BETTER and COMPLEMENT rules are decided on the UNSEEN subset. For OpenDDE that is 24 of 87 (6 of the 28 in the pilot); the pilot is therefore descriptive for OpenDDE, and the decision needs the full 87.
+3. **OpenBind-0 cannot be judged on validation at all** (3 of 87 unseen). Its results are reported descriptively and it is not ranked against Boltz-2 on validation. It could only be judged on the blind test set or on a post-2025-06-30 holdout, neither of which exists yet.
+4. The AlphaFold3 cutoff (September 2021 for the public weights) would put it with OpenDDE; if it runs it gets the same treatment.
+5. Absolute validation scores do not transfer to the blind test: Boltz-2 scores 0.565 on validation, 0.527 after re-weighting to the test set's size and class mix, and 0.395 as the leaderboard baseline (a plain run without our heme bond or staged alignment). About 0.13 stays unexplained, plausibly a crystal-to-cryoEM shift. Read validation results as relative, never as predicted leaderboard scores.
+**Engine capability notes that change comparability (not a rule change):** OpenBind-0 cannot express the Cys442-Fe bond (OpenFold3 v0.5.0 has no covalent-bond field), so it runs with an unbonded heme; its chemical steering is an unreleased pull request (PR 395) and was run from a pinned commit; OpenDDE supports the bond.
