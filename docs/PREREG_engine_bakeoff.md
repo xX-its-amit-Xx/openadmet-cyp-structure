@@ -43,3 +43,9 @@ So there is no detectable memorisation effect for Boltz-2 on this set, which wea
 4. The AlphaFold3 cutoff (September 2021 for the public weights) would put it with OpenDDE; if it runs it gets the same treatment.
 5. Absolute validation scores do not transfer to the blind test: Boltz-2 scores 0.565 on validation, 0.527 after re-weighting to the test set's size and class mix, and 0.395 as the leaderboard baseline (a plain run without our heme bond or staged alignment). About 0.13 stays unexplained, plausibly a crystal-to-cryoEM shift. Read validation results as relative, never as predicted leaderboard scores.
 **Engine capability notes that change comparability (not a rule change):** OpenBind-0 cannot express the Cys442-Fe bond (OpenFold3 v0.5.0 has no covalent-bond field), so it runs with an unbonded heme; its chemical steering is an unreleased pull request (PR 395) and was run from a pinned commit; OpenDDE supports the bond.
+
+## Results log (appended after the fact; the rules above are unchanged)
+**OpenDDE, full 28-ligand pilot (scored 2026-10-10, `scripts/engines/pilot_metrics.py`):** M1 0.5074 vs Boltz(10) 0.5415 (diff -0.034, CI [-0.080, +0.004]); M2 oracle 0.5804 vs 0.6372; M3 PoseBusters pass 19.3%; M4 28.6% vs 57.1%; M5 rho 0.82; M6 union-oracle gain +0.0262 (CI [+0.008, +0.048]).
+Not BETTER. Not COMPLEMENT on M6 (+0.026 < +0.03; M7 not run). Expansion rule (M1 >= Boltz-0.02 or M6 >= +0.03) is NOT met -> **OpenDDE stops at the pilot.** Its M6 is borderline, so it is recorded, not discarded.
+**AlphaFold3 half A (14 ligands, interim, descriptive only):** M1 0.5047 vs 0.5559 (-0.051), M2 0.6002 vs 0.6419, PB pass 55%, M6 +0.0241. Decision waits for half B (job 10962822).
+Caveat: engine M3 is reported; Boltz M3 on the same 10 samples is not yet computed (the gate is judged on engine-vs-Boltz, so it must be before any BETTER call).
