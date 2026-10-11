@@ -50,3 +50,18 @@ Rank by evidence from this autopsy and by what is NOT already closed on CYP3A4 (
 
 ## What this does not change
 It does not move the CYP3A4 engine bake-off (docs/PREREG_engine_bakeoff.md): AF3's strong PXR showing (0.752 where chosen) is a prior, not evidence on CYP3A4; the bake-off rules stand.
+
+## Addendum 1 (2026-10-10): cross-check of the seven hypotheses against closed CYP3A4 findings
+Written after checking each hypothesis against the existing record; the list above was drafted before that check and over-states novelty.
+
+| # | hypothesis | prior record on CYP3A4 | status |
+|---|---|---|---|
+| 1 | orientation-diverse / hypothesis-set sampling | FINDING 027 (orientation grid raised the oracle, selection could not reach it), 009 (samples do not diversify the ligand), 013, 016 | **mostly closed as a pool-expansion idea**; a training-time WTA loss is untested but expensive and its payoff is capped by selection |
+| 2 | ligand-conditioned pocket opening from crystal ensembles | FINDING 028 Addenda 1-2 (holo and apo template ceilings over 210-216 refuted), 029 (induced-fit demand does not select; 0 of 31 terms clear the floor) | **closed**; the blockage is CB/backbone inside the F/G loop (Phe215, Arg212, Phe304), not rotamers. Only an MD-derived loop ensemble is untested |
+| 3 | cross-target pose-quality head | consensus selection is the only signal that selects (011, 012); PXR replicates it (+0.034) | **open but low prior**: the only feature common to PXR and CYP pools is cross-model agreement, so a head would reduce to the existing selector |
+| 4 | restraints on lost peripheral contacts | FINDING 010, 014 (crystal contact and donor priors cannot select), 019 (the heme bond is a null) | **closed in its selector form**; restraint-as-generation untested |
+| 5 | reference-conformer / pocket-conditioned conformer | FINDING 032 (conformer transfer), 'CYP3A4 binds strained conformers' | **mostly closed** |
+| 6 | anchor-aware sampling depth | 'Type I is the real exposure', 034, 035, 040 | **already known**; PXR's no-H-bond result is an independent replication |
+| 7 | site-agnostic sampling | n/a | low value on CYP3A4 |
+
+What the PXR autopsy adds that CYP3A4 did not already have: a second target on which consensus selection replicates, the anchor-saturated / periphery-lost pattern, and a contrast. On PXR only 23% of the oracle gap is selection; on CYP3A4 the validation record says the gap is selection-limited. That contrast, not any single hypothesis above, is the transferable lesson, and it argues for engines that improve the pool's mean quality (the engine bake-off) over further selection or pool-expansion work.
