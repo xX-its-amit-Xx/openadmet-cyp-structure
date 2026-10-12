@@ -1,0 +1,66 @@
+{
+ "n_ligands": 87,
+ "nstruct_range": [
+  50,
+  99
+ ],
+ "W": {
+  "median_pct": 0.6,
+  "mean_pct": 0.5678160919540229,
+  "ci_median": [
+   0.5,
+   0.95
+  ],
+  "wilcoxon_p": 0.08065276616915013,
+  "null_median_p99": 0.95,
+  "null_median_mean": 0.5165625,
+  "null_exceed_frac": 0.297
+ },
+ "Wrew": {
+  "median_pct": 0.8,
+  "mean_pct": 0.5954022988505747,
+  "ci_median": [
+   0.45,
+   0.95
+  ],
+  "wilcoxon_p": 0.011680858069564646
+ },
+ "Wpen": {
+  "median_pct": 0.6,
+  "mean_pct": 0.5563218390804598,
+  "ci_median": [
+   0.35,
+   0.85
+  ],
+  "wilcoxon_p": 0.09724269500685045
+ },
+ "Wocc": {
+  "median_pct": 0.35,
+  "mean_pct": 0.47586206896551714,
+  "ci_median": [
+   0.2,
+   0.7
+  ],
+  "wilcoxon_p": 0.7700613318086813
+ },
+ "W_resid_on_occ": {
+  "median_pct": 0.7,
+  "ci_median": [
+   0.5,
+   0.8
+  ],
+  "wilcoxon_p": 0.07725105008603678
+ },
+ "partial_rank_corr_W_truth_given_occ": {
+  "value": 0.008749019036276721,
+  "ci": [
+   -0.05427854670767233,
+   0.06993883947966259
+  ]
+ },
+ "G1_median_ok": false,
+ "G1_wilcoxon_ok": false,
+ "G1_null_ok": false,
+ "G1_partial_ok": false,
+ "G1_pass": false
+}
