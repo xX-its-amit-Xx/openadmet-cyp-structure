@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PXR Potency Post-Mortem</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#129516;</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
+<style>
+/* Palette inherited from the campaign dashboard and the pose inspector (structures.html), with a
+   light theme added. Tokens only; no hard-coded colours below this block except 3D gradients. */
+:root{--bg:#0b0b12;--panel:#171821;--panel2:#202233;--ink:#f7f1db;--muted:#b8b2a2;
+--cyan:#00e5ff;--pink:#ff3d81;--green:#50fa7b;--yellow:#ffe66d;--orange:#ff9f1c;
+--red:#ff5a5f;--line:#3f4256;--viewbg:#0d0e16;--dot:#15161f;--onacc:#06121a;
+--s-final:#ff9f1c;--s-oracle:#00e5ff;--s-tx3:#50fa7b;--s-union:#c792ea;--s-rep:#ffe66d;
+--p-crystal:#ffffff;--p-copyb:#9aa0b8;--p-final:#ff9f1c;--p-best:#00e5ff;--p-transfer:#50fa7b;
+--p-pocket:#7a7fa0;--lt:55%}
+@media (prefers-color-scheme: light){
+ :root:not([data-theme="dark"]){--bg:#f6f4ee;--panel:#ffffff;--panel2:#eeece4;--ink:#1d1d26;
+ --muted:#555560;--cyan:#006f85;--pink:#c4195a;--green:#157a38;--yellow:#7a5c00;--orange:#a85600;
+ --red:#c0262d;--line:#cfccc0;--viewbg:#f2f1ec;--dot:#e6e3d9;--onacc:#ffffff;
+ --s-final:#b25e00;--s-oracle:#00809a;--s-tx3:#1a8a3f;--s-union:#7b3fb5;--s-rep:#8a6a00;
+ --p-crystal:#111118;--p-copyb:#6a6f88;--p-final:#b25e00;--p-best:#00809a;--p-transfer:#1a8a3f;
+ --p-pocket:#8a8fa8;--lt:38%}}
+:root[data-theme="light"]{--bg:#f6f4ee;--panel:#ffffff;--panel2:#eeece4;--ink:#1d1d26;
+ --muted:#555560;--cyan:#006f85;--pink:#c4195a;--green:#157a38;--yellow:#7a5c00;--orange:#a85600;
+ --red:#c0262d;--line:#cfccc0;--viewbg:#f2f1ec;--dot:#e6e3d9;--onacc:#ffffff;
+ --s-final:#b25e00;--s-oracle:#00809a;--s-tx3:#1a8a3f;--s-union:#7b3fb5;--s-rep:#8a6a00;
+ --p-crystal:#111118;--p-copyb:#6a6f88;--p-final:#b25e00;--p-best:#00809a;--p-transfer:#1a8a3f;
+ --p-pocket:#8a8fa8;--lt:38%}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;
+  line-height:1.55;background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 0);
+  background-size:18px 18px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:22px 70px}
+.kicker{font-family:Consolas,monospace;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(22px,4.4vw,32px);margin:6px 0;text-transform:uppercase;letter-spacing:1px;text-wrap:balance}
+h2{font-size:15px;margin:22px 0 8px;font-family:Consolas,monospace;color:var(--cyan);letter-spacing:1px;text-transform:uppercase}
+h3{margin:14px 0 6px;font-size:14px}
+p,li{color:var(--muted);max-width:80ch}
+p b,li b,.body b{color:var(--ink)}
+a{color:var(--cyan)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  font-family:Consolas,monospace;font-size:12px}
+.top a{margin-right:14px}
+button{font-family:inherit}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;
+  padding:8px 11px;font:12px/1 Consolas,monospace;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}
+.btn:focus-visible,button.term:focus-visible,.seg button:focus-visible,summary:focus-visible,th button:focus-visible,
+select:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.btn.primary{background:var(--cyan);color:var(--onacc);border-color:var(--cyan);font-weight:bold}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font:12px/1 Consolas,monospace;padding:9px 12px;letter-spacing:.5px}
+.seg button[aria-pressed="true"]{background:var(--cyan);color:var(--onacc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.status{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:6px;
+  padding:11px 14px;margin:12px 0;color:var(--ink);font-size:14px}
+.status.warn{border-left-color:var(--orange)}
+.status.md{border-left-color:var(--pink)}
+.status p,.status li{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+.tile b{display:block;font-size:25px;font-family:Consolas,monospace;color:var(--cyan);line-height:1.1}
+.tile span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.tile em{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+/* dropdown sections */
+details.sec{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:10px 0}
+details.sec>summary{cursor:pointer;font-weight:bold;font-size:14.5px;list-style:none;display:flex;gap:10px;
+  align-items:center;padding:13px 14px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"[+]";font-family:Consolas,monospace;color:var(--cyan);flex:none}
+details.sec[open]>summary::before{content:"[-]"}
+details.sec>summary small{font-weight:normal;color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
+details.sec>.body{padding:2px 14px 16px;color:var(--muted);font-size:14px}
+details.sec.caveat{border-color:var(--orange);border-left-width:5px}
+details.sec.caveat>summary::before{color:var(--orange)}
+details.sub{border-top:1px solid var(--line);padding:9px 0}
+details.sub>summary{cursor:pointer;font-weight:bold;font-size:13.5px}
+.src{font-family:Consolas,monospace;font-size:11px;color:var(--muted);margin-top:8px;word-break:break-word}
+/* glossary terms */
+button.term{appearance:none;background:none;border:0;border-bottom:1px dotted var(--cyan);color:inherit;
+  font:inherit;padding:0;cursor:help;line-height:inherit}
+button.term[aria-expanded="true"]{background:var(--panel2);border-bottom-style:solid}
+.gcard{display:block;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--cyan);border-left-width:4px;
+  border-radius:6px;background:var(--panel2);color:var(--ink);font-size:13px;line-height:1.5;max-width:70ch;
+  font-weight:normal;text-transform:none;letter-spacing:0;font-family:"Trebuchet MS","Segoe UI",sans-serif}
+.gcard b.gt{display:block;color:var(--cyan);margin-bottom:3px}
+.gcard i.gw{display:block;margin-top:6px;font-style:normal;color:var(--muted)}
+.gcard i.gw::before{content:"Why it matters here: ";color:var(--ink);font-weight:bold}
+.gcard button.gx{float:right;appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.glist{columns:2 260px;column-gap:24px;padding-left:0;list-style:none}
+.glist li{break-inside:avoid;margin:0 0 4px}
+/* tables */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:11px/1.4 Consolas,monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+th button{appearance:none;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;cursor:pointer;padding:0}
+th[aria-sort="ascending"] button::after{content:" \25B2"}
+th[aria-sort="descending"] button::after{content:" \25BC"}
+tbody tr:last-child td{border-bottom:0}
+td.n{font-family:Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+tr.ex{cursor:pointer}
+tr.ex:hover td,tr.sel td{background:var(--panel2)}
+tr.ex td:first-child{border-left:3px solid var(--cyan)}
+.badge{font-family:Consolas,monospace;font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--line);
+  text-transform:uppercase;white-space:nowrap;display:inline-block}
+.t-potent{color:var(--green);border-color:var(--green)}.t-moderate{color:var(--yellow);border-color:var(--yellow)}
+.t-weak{color:var(--orange);border-color:var(--orange)}.t-no_record{color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+input[type=search],select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;
+  padding:8px 10px;font:13px Consolas,monospace;max-width:100%}
+/* charts */
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px Consolas,monospace}
+.chart .tl{fill:var(--ink);font-weight:bold}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:11.5px Consolas,monospace;color:var(--muted);margin:8px 0}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;vertical-align:-1px}
+.ladder .row{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:0 0 14px}
+.ladder .lab{color:var(--ink);font-size:13.5px}
+.ladder .lab small{color:var(--muted);font-size:12px;display:block}
+.ladder .track{position:relative;height:24px;background:var(--panel2);border-radius:4px;overflow:visible}
+.ladder .bar{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px}
+.ladder .ci{position:absolute;top:50%;height:2px;background:var(--ink);opacity:.85}
+.ladder .ci::before,.ladder .ci::after{content:"";position:absolute;top:-5px;height:12px;width:2px;background:var(--ink)}
+.ladder .ci::before{left:0}.ladder .ci::after{right:0}
+.ladder .vl{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--pink);opacity:.9}
+.ladder .band{position:absolute;top:0;bottom:0;background:var(--pink);opacity:.35}
+.ladder .val{font:12.5px Consolas,monospace;color:var(--ink)}
+.axisnote{font:11px Consolas,monospace;color:var(--muted)}
+.stack{display:flex;height:34px;border-radius:5px;overflow:hidden;background:var(--panel2);margin:8px 0}
+.stack div{height:100%;min-width:0}
+/* viewer */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:760px){.vgrid{grid-template-columns:1fr}}
+.vpanel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+.vhead{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.vhead .role{font:11px Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)}
+.vhead select{width:100%}
+.vhead .meta{font:11.5px Consolas,monospace;color:var(--muted)}
+.vp{position:relative;height:340px;background:var(--viewbg)}
+@media(max-width:760px){.vp{height:300px}}
+.vp .score{position:absolute;left:8px;bottom:6px;z-index:3;pointer-events:none;font:11px Consolas,monospace;
+  color:var(--ink);background:color-mix(in srgb,var(--viewbg) 78%,transparent);padding:3px 6px;border-radius:4px;max-width:92%}
+.vp .nogl{padding:20px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 10px;font:11.5px Consolas,monospace;color:var(--muted);min-height:34px}
+.chips i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.chips b{color:var(--ink);font-weight:normal}
+.ctl{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ctl label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.ctl input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px;margin:0}
+.ctl input[type=range]{accent-color:var(--cyan);flex:1 1 200px;min-width:140px}
+.hide{display:none!important}
+.note{font:11.5px Consolas,monospace;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols2{grid-template-columns:1fr}}
+.foot{margin-top:30px;font:11px Consolas,monospace;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <span><a href="/">&larr; campaign dashboard</a><a href="/structures">pose inspector (CYP3A4)</a></span>
+  <button class="btn" id="themeBtn" aria-label="Toggle light and dark theme">theme</button>
+</div>
+<span class="kicker">openadmet // pxr structure track // post-mortem by potency</span>
+<h1>How close did our PXR structures get, and what would perfect take?</h1>
+
+<main id="content">
+
+<!-- ================= TOP SUMMARY (the only thing open by default) ================= -->
+<section id="summary">
+<p style="color:var(--ink);font-size:15.5px">We predicted how 184 small molecules sit in the PXR protein, then the real crystal structures were released.
+This page asks, for the <b>{{potent.tier.n}} strongest binders</b> ([[pec50|pEC50]] &ge; 6.0): <b>where did our submission land, how close could
+the best predictions have been, and what would a perfect score require?</b> Scores are [[lddt|LDDT-PLI]] (0 = wrong, 1 = every contact distance reproduced).</p>
+<div class="tiles">
+  <div class="tile"><b>{{potent.final}}</b><span>our submission, potent</span><em>95% CI {{potent.final.rng}}</em></div>
+  <div class="tile"><b>{{potent.oracle}}</b><span>best pose in the [[pool|pool]]</span><em>an [[oracle|oracle]] that peeks at the truth</em></div>
+  <div class="tile"><b>{{potent.union}}</b><span>most generous ceiling</span><em>[[transfer|analog transfer]] + pool, picked with the truth</em></div>
+  <div class="tile"><b>{{potent.rep}}</b><span>the crystal vs itself</span><em>[[repro|copy A against copy B]]: the truth&rsquo;s own reproducibility</em></div>
+</div>
+<ul>
+  <li><b>The belief that potent compounds can &ldquo;statistically&rdquo; reach 0.90&ndash;0.95 is not supported by these data.</b>
+   We scored {{potent.final}}. Only {{potent.or09.cnt}} of {{potent.tier.n}} ({{potent.or09.pcti}}) potent ligands have <i>any</i> pool pose &ge; 0.9, and we submitted one for {{potent.f09.cnt}}.</li>
+  <li><b>0.90&ndash;0.95 is also at or above the crystal&rsquo;s own reproducibility.</b> Comparing the two protein copies in the crystal gives {{potent.rep}};
+   only {{potent.rep09.pct}} of ligands reproduce at &ge; 0.9 and {{potent.rep095.pct}} at &ge; 0.95.</li>
+  <li><b>Even the most generous ceiling stops short of 0.9 on average</b> ({{potent.union}}); {{potent.union09.pct}} of potent ligands reach &ge; 0.9 there.</li>
+  <li><b>Where the shortfall sits:</b> [[selection|picking the right pose from the pool]] is about 31% of it; the pool simply <i>lacking</i> a good pose is 69%, mostly [[clash|pocket side chains]] and conformer. The [[site2|second site]] costs nothing for potent ligands.</li>
+  <li><b>Weak binders&rsquo; crystals look informative, not like soak noise</b>, by every proxy available without density maps (see the weak-binder section).</li>
+</ul>
+<div class="status warn"><b>Read with care:</b> everything here is post-hoc and exploratory (only the tier cut-offs were fixed in advance), n&nbsp;=&nbsp;29 potent ligands,
+truth-quality is judged by proxies, the transfer experiment is optimistic, and the ligands cluster into series. See the <b>Caveats</b> dropdown.</div>
+<div class="status md"><b>No PXR molecular dynamics was run.</b> The &ldquo;dynamic&rdquo; views below are <i>conformational ensembles</i> (different models&rsquo; poses)
+and <i>crystal copies</i> (the second protein copy in the same crystal), plus a straight-line morph for visualisation. They are not simulated trajectories.
+Real [[md|MD]] on the PXR pocket is a possible next step, not something this page contains.</div>
+</section>
+
+<!-- ================= DROPDOWNS ================= -->
+
+<details class="sec caveat" id="sec-caveats"><summary>Caveats (please read before trusting any number)</summary>
+<div class="body">
+<ul>
+ <li><b>Post-hoc and exploratory.</b> Nothing was pre-registered except the tier cut-offs. About 30 weak-binder metrics were compared with no multiplicity correction.</li>
+ <li><b>Truth quality is a proxy.</b> Without electron-density maps there is no RSCC/EDIAm; &ldquo;informative&rdquo; rests on B-factors, occupancy, contacts and copy agreement.
+   &ldquo;Cross-copy LDDT-PLI&rdquo; is an ad hoc reproducibility measure available for 130 of 184 ligands (26 of 29 potent). The leaderboard takes the <i>better</i> of the two copies, so a model can in principle beat that number by matching one copy.</li>
+ <li><b>The analog-transfer ceiling is optimistic.</b> It uses the target&rsquo;s own crystal protein (so side-chain clashes the models suffer are absent), one crystal form, conformer choice by clash against the crystal pocket,
+   and &ldquo;best of 3 templates&rdquo; chosen by the true score. Those steps are not available at prediction time. Same-series templates (13 of 29 potent ligands) do most of the work.</li>
+ <li><b>Series clustering.</b> Ligands fall into a few chemical series, so bootstrap intervals that treat ligands as independent are probably too narrow.</li>
+ <li><b>90 transfer ligands were built before a timeout fix.</b> An embedding timeout (6 s per conformer embed) was added partway through; about the first 90 ligands ran without it. It can only affect slow cases, but the run is not perfectly uniform.</li>
+ <li><b>The pool is one pose per model</b> (13 models, so ~9&ndash;12 poses per ligand), not the 20-sample pools; the oracle is therefore a lower bound on what generation could supply, and partial-coverage engines make per-ligand oracles unequal.</li>
+ <li><b>The gap split is attribution, not cause.</b> It uses ad hoc geometric thresholds on the single best pool pose; the pieces overlap physically.</li>
+ <li><b>Tiers rest on an un-re-audited join.</b> pEC50 comes from a pre-joined activity table; 76 ligands have no record (73 fragments + 3 drug-like) and are never called weak.</li>
+ <li><b>Small n.</b> 29 potent ligands; 26 with both copies.</li>
+</ul>
+<p class="src">source: docs/FINDING_050_pxr_potency_ceiling.md &sect; Caveats</p>
+</div></details>
+
+<details class="sec" id="sec-gloss"><summary>Glossary: what every technical term means <small>click any dotted term anywhere on the page</small></summary>
+<div class="body"><p>Every dotted-underlined term on this page is a button that opens a plain-language card right where you are. They are all listed here too.</p>
+<ul class="glist" id="glist"></ul></div></details>
+
+<details class="sec" id="sec-tiers"><summary>Where did we land? Scores by potency tier <small>chart + table</small></summary>
+<div class="body">
+<p>A [[tier|tier]] groups ligands by [[pec50|pEC50]]: <b>potent</b> &ge; 6.0, <b>moderate</b> 5.5&ndash;6.0, <b>weak</b> &lt; 5.5, and <b>no record</b> (mostly [[fragment|fragments]] with no activity curve; never called weak).
+Each row shows the mean score at five levels with its 95% [[bootstrap|bootstrap]] interval (whisker). The dashed line is 0.9.</p>
+<div class="legend" id="tierLegend"></div>
+<div class="chart" id="tierChart" role="img" aria-label="Dot plot of mean LDDT-PLI by potency tier at five levels, with confidence intervals"></div>
+<details class="sub"><summary>Same numbers as a table</summary><div class="tblwrap"><table id="tierTable"></table></div></details>
+<p>Take-away: for <b>every</b> tier the submission sits well below the pool oracle, and the oracle sits well below the crystal&rsquo;s own copy-to-copy agreement (~0.88&ndash;0.89).
+Moderate ligands scored lowest ({{moderate.final}}); potent {{potent.final}}. Pose accuracy is <b>not</b> related to potency itself (see the weak-binder section).</p>
+<p class="src">source: data/processed/pxr_post/potency_belief.csv (values and CIs), potency_tier_summary.csv (n). FINDING 050 T1/T3.</p>
+</div></details>
+
+<details class="sec" id="sec-ladder"><summary>How close could we get? The ladder for potent ligands <small>0.634 &rarr; 0.9&ndash;0.95</small></summary>
+<div class="body">
+<p>Each step relaxes a rule. Read it bottom-up as &ldquo;what do I have to assume to get there&rdquo;. The bar axis starts at 0.50. Whiskers are 95% CIs. The pink dashed lines mark 0.90 and 0.95; the pink band is the believed range.</p>
+<div class="ladder" id="ladder"></div>
+<p><b>Not a staircase you can climb.</b> The steps are not nested: the crystal-copy line is a property of the <i>truth</i> (how well the structure reproduces itself), not of any predictor.
+A prediction that matched one copy exactly would still score 1.0 under the best-of-A/B leaderboard metric, so the 0.888 is an expectation for an independent re-determination, not a hard cap.</p>
+<p class="src">source: data/processed/pxr_post/potency_belief.csv (potent, transfer variant C, n = 29; copy ceiling n = 26 two-copy ligands). FINDING 050 T2/T3.</p>
+</div></details>
+
+<details class="sec" id="sec-gap"><summary>Where does the gap to 0.9 sit? <small>selection, side chains, conformer, orientation, second site</small></summary>
+<div class="body">
+<p>For each ligand the shortfall is max(0, 0.9 &minus; score). Averaged over the tier, it is split by what the <i>best pool pose</i> looks like. Pick a tier:</p>
+<div class="seg" id="gapSeg" role="group" aria-label="Tier"></div>
+<div id="gapOut"></div>
+<p class="note" style="margin-top:8px">These pieces overlap physically (a clash-limited pose is also a shifted one): the split is attribution by the best pool pose, not causation. Thresholds are ad hoc, from FINDING 045.</p>
+<p class="src">source: data/processed/pxr_post/potency_gap.csv. FINDING 050 T4.</p>
+</div></details>
+
+<details class="sec" id="sec-viewer"><summary>3D structures: stable vs unstable, side by side <small>crystal vs ours vs best pool vs analog transfer</small></summary>
+<div class="body">
+<div class="status md" style="margin-top:0"><b>No molecular dynamics.</b> The three animations below are not simulated trajectories: <b>morph</b> is a straight-line blend between two static poses;
+<b>pool ensemble</b> cycles through the different models&rsquo; static answers; <b>copy A / copy B</b> are two crystallographic copies of the same ligand. Real MD on PXR is a possible next step.</div>
+<p>Four exemplars chosen by a rule fixed in code <i>before</i> structures were inspected (see &ldquo;Sources&rdquo;). Thick sticks are ligands, coloured by source; thin lines are pocket side chains. Drag to rotate (rotation is synced across panels when the box is ticked), scroll to zoom.
+You can change any panel&rsquo;s ligand, or click a row in the ligand table (only the 16 exemplars have 3D data).</p>
+<div class="ctl" role="group" aria-label="Animation mode">
+  <span class="note">mode</span>
+  <div class="seg" id="modeSeg">
+    <button data-m="static" aria-pressed="true">static overlay</button>
+    <button data-m="morph" aria-pressed="false">morph crystal &rarr; prediction</button>
+    <button data-m="ens" aria-pressed="false">pool ensemble</button>
+  </div>
+  <span class="note">crystal copy</span>
+  <div class="seg" id="chainSeg"><button data-c="A" aria-pressed="true">copy A</button><button data-c="B" aria-pressed="false">copy B</button><button data-c="both" aria-pressed="false">both</button></div>
+</div>
+<div class="ctl" id="ctlStatic">
+  <label><input type="checkbox" id="vFinal" checked> our submitted pose</label>
+  <label><input type="checkbox" id="vBest" checked> best pool pose</label>
+  <label><input type="checkbox" id="vTransfer" checked> analog-transfer pose</label>
+  <label><input type="checkbox" id="vPool"> other pool poses (coloured by score)</label>
+</div>
+<div class="ctl hide" id="ctlMorph">
+  <span class="note">morph from crystal to</span>
+  <select id="morphTarget" aria-label="Morph target"><option value="final">our submitted pose</option><option value="pool_best">best pool pose</option><option value="transfer">analog-transfer pose</option></select>
+  <button class="btn" id="morphPlay">play</button>
+  <input type="range" id="morphT" min="0" max="100" value="0" aria-label="Morph position, 0 is crystal, 100 is the prediction">
+  <span class="note" id="morphLbl">crystal 0%</span>
+</div>
+<div class="ctl hide" id="ctlEns">
+  <button class="btn" id="ensPlay">play</button>
+  <button class="btn" id="ensPrev" aria-label="Previous pose">&laquo;</button><button class="btn" id="ensNext" aria-label="Next pose">&raquo;</button>
+  <span class="note">speed</span><select id="ensSpeed" aria-label="Speed"><option value="1400">slow</option><option value="800" selected>medium</option><option value="350">fast</option></select>
+  <span class="note" id="ensLbl">pose 1</span>
+</div>
+<div class="ctl">
+  <label><input type="checkbox" id="vPocket" checked> pocket side chains</label>
+  <label><input type="checkbox" id="vLabels" checked> label key residues</label>
+  <label><input type="checkbox" id="vSync" checked> sync rotation</label>
+  <button class="btn" id="vSpin">spin</button><button class="btn" id="vReset">reset view</button>
+  <span class="note">table click loads into panel</span>
+  <div class="seg" id="tgtSeg"><button data-p="0" aria-pressed="true">1</button><button data-p="1" aria-pressed="false">2</button><button data-p="2" aria-pressed="false">3</button><button data-p="3" aria-pressed="false">4</button></div>
+</div>
+<div class="legend" id="vLegend"></div>
+<div class="vgrid" id="vgrid"></div>
+<p class="note" id="vfoot"></p>
+<p class="note">Scores are LDDT-PLI against the crystal (the leaderboard takes the better of the two copies, so the crystal copy B chip is its agreement with copy A). Morph blends atom i of the crystal with atom i of the prediction; the atom order is shared by construction (crystal display-chain order) and midpoints are not chemically valid geometries.
+Only side-chain atoms of residues within 10 &Aring; are stored; the page draws those within 6.5 &Aring; of copy A. Everything is in the crystal frame of the displayed copy.</p>
+<p class="src">source: data/processed/pxr_post/viewer/structures.json (16 exemplars), tiers.json. Viewer data are 2-decimal coordinates.</p>
+</div></details>
+
+<details class="sec" id="sec-weak"><summary>Weak binders: are their crystals informative or noise? <small>47 of 48 in the main site</small></summary>
+<div class="body">
+<p>A weak binder&rsquo;s crystal pose might be a soak artefact (the ligand just stuck there) and so a poor yardstick. Without electron-density maps we can only use proxies. They say: <b>informative</b>, with two differences that fit &ldquo;smaller, less anchored&rdquo; ligands.</p>
+<div class="cols2">
+ <div class="card"><h3 style="margin-top:0;color:var(--green)">Evidence the pose is informative</h3><ul>
+  <li>47 of 48 weak ligands sit in the main site (potent 29/29).</li>
+  <li>They reproduce the Gln285 and Phe288 [[anchor|anchor contacts]] at 83% / 98% (potent 86% / 100%).</li>
+  <li>Ligand-to-pocket B-factor ratio 1.03 vs 0.96: ordered about like the potent ones.</li>
+  <li>Copy-to-copy agreement 0.891 vs 0.888.</li>
+  <li>The 8 weakest ligands (pEC50 &lt; 4.5) are all on the main site, ordered, reproduce across copies (0.93) &ndash; the opposite of a random soak artefact, but n = 8.</li>
+ </ul></div>
+ <div class="card"><h3 style="margin-top:0;color:var(--orange)">Real differences, and a different population</h3><ul>
+  <li>Weak ligands occupy <b>both</b> [[copies|copies]] less often (62% vs 90%).</li>
+  <li>Fewer peripheral hydrophobic contacts (Met323 50% vs 79%), consistent with smaller ligands.</li>
+  <li><b>Fragments with no activity record are different:</b> 13 of 73 (18%) sit off the main site, less ordered (B ratio 1.20), far fewer anchor contacts &ndash; though those in the site and in both copies still reproduce (0.885).</li>
+  <li>&ldquo;Never tested&rdquo; does not mean &ldquo;does not bind&rdquo;.</li>
+ </ul></div>
+</div>
+<h3>The evidence table</h3>
+<div class="tblwrap"><table id="q2Table"></table></div>
+<p class="note">Cells are the means/proportions as written in potency_q2_table.csv (n per group inside the cell). &ldquo;vs potent&rdquo; is Hedges g (continuous) or a difference (proportions) with a 95% bootstrap CI. ~30 metrics, no multiplicity correction.</p>
+<h3>Does pose accuracy track potency?</h3>
+<div class="tblwrap"><table id="corrTable"></table></div>
+<p>Spearman correlations with 95% CI. Overall, pEC50 vs our score is {{ALL.corr0}} &ndash; indistinguishable from none. The potent tier scores higher than weak by +0.112 (CI +0.021 to +0.202), but ligand size, rigidity and series are confounded with potency.</p>
+<p class="src">source: potency_q2_table.csv, potency_q2_corr.csv. FINDING 050 T5 and verdict by sub-population.</p>
+</div></details>
+
+<details class="sec" id="sec-belief"><summary>What was believed vs what the data say <small>the 0.90&ndash;0.95 claim</small></summary>
+<div class="body">
+<div class="cols2">
+ <div class="card"><h3 style="margin-top:0">The belief, as stated</h3>
+  <p style="color:var(--ink)">&ldquo;For potent compounds one can statistically reach 0.90&ndash;0.95; the rest is luck.&rdquo;</p>
+  <p>(Quoted from the framing in FINDING 050 item 1.) It implies that for a strong binder the crystal pose is well defined and a good enough method lands near it most of the time.</p></div>
+ <div class="card"><h3 style="margin-top:0">What the 29 potent ligands show</h3><ul>
+  <li>Submission: {{potent.final.ci}}; &ge; 0.9 for {{potent.f09.cnt}} of {{potent.tier.n}} ({{potent.f09.pcti}}).</li>
+  <li>Any pool pose &ge; 0.9: {{potent.or09.cnt}} of {{potent.tier.n}} ({{potent.or09.pcti}}); pool-oracle mean {{potent.oracle.ci}}.</li>
+  <li>Generous ceiling (transfer best-of-3 chosen with the truth, unioned with the pool oracle, holo protein): mean {{potent.union.ci}}; &ge; 0.9 for {{potent.union09.pcti}}.</li>
+  <li>The truth against itself (copy A vs B, {{potent.rep.n}} ligands): mean {{potent.rep.ci}}; &ge; 0.9 for {{potent.rep09.pcti}}; &ge; 0.95 for {{potent.rep095.pct}}.</li>
+  <li>Both reproducible at &ge; 0.9 <i>and</i> within the generous ceiling: {{potent.both09.pcti}}.</li>
+ </ul></div>
+</div>
+<h3>A neutral reading</h3>
+<ul>
+ <li>These data do <b>not</b> support 0.90&ndash;0.95 as a level that is statistically reachable for the potent set as a whole. The best case examined averages about 0.86.</li>
+ <li>They <b>do</b> support &ldquo;a strong binder is somewhat better predicted than a weak one&rdquo; (+0.11, exploratory) and that a sizeable minority of potent ligands can reach &ge; 0.9 when a same-series crystal is available.</li>
+ <li>0.95 is above the crystal&rsquo;s own reproducibility for about 85% of potent ligands, so a mean near 0.95 would mean beating the truth&rsquo;s own agreement; a prediction that matches <i>one</i> copy would still score near 1.0 under the better-of-two metric.</li>
+ <li><b>What these data cannot rule out:</b> n = 29 with series clustering (intervals are probably too narrow); a different pool (20-sample pools were not used); methods that use a same-series structure in the same crystal form, which is the only lever found that approaches the reproducibility ceiling.</li>
+</ul>
+<p class="src">source: potency_belief.csv; FINDING 050 summary item 1&ndash;3, T2 verdict.</p>
+</div></details>
+
+<details class="sec" id="sec-table"><summary>All 184 ligands <small>sortable, filterable; click an exemplar row to load it in the viewer</small></summary>
+<div class="body">
+<div class="tools">
+  <div class="seg" id="tblTier" role="group" aria-label="Filter by tier"></div>
+  <input type="search" id="tblQ" placeholder="filter by id or series" aria-label="Filter by id or series">
+  <span class="note" id="tblCount"></span>
+</div>
+<p class="note" id="tblMsg" aria-live="polite">Rows with a cyan left edge have 3D data (16 exemplars).</p>
+<div class="tblwrap"><table id="ligTable"><thead></thead><tbody></tbody></table></div>
+<p class="note">&ldquo;transfer, MCS&rdquo; = analog-transfer pose from the largest-MCS template (variant C, all 183 others); &ldquo;transfer, best of 3&rdquo; uses the truth to pick among the top 3 templates. &ldquo;A&harr;B&rdquo; = cross-copy LDDT-PLI where both copies hold the ligand. &mdash; = not available.</p>
+<p class="src">source: viewer/tiers.json (184 records); Emax joined from potency_master.csv (emax_pc, as released).</p>
+</div></details>
+
+<details class="sec" id="sec-eng"><summary>Which models were in the pool? <small>potent ligands, per engine</small></summary>
+<div class="body">
+<p>One pose per model per ligand. For potent ligands no single engine averaged above 0.586, and no engine put more than 10% of its poses at &ge; 0.9. Partial-coverage engines have fewer ligands (n column).</p>
+<div class="tblwrap"><table id="engTable"></table></div>
+<p class="src">source: potency_engine_by_tier.csv (potent rows). FINDING 050 T1 notes.</p>
+</div></details>
+
+<details class="sec" id="sec-src"><summary>Sources and method <small>every number traces to a file</small></summary>
+<div class="body">
+<ul>
+ <li><b>Prose:</b> docs/FINDING_050_pxr_potency_ceiling.md and docs/FINDING_045_pxr_postmortem.md (scorer validated: 0.5651 vs 0.5640 on the leaderboard).</li>
+ <li><b>Data embedded as-is:</b> data/processed/pxr_post/viewer/tiers.json, viewer/structures.json; potency_belief.csv, potency_tier_summary.csv, potency_gap.csv, potency_q2_table.csv, potency_q2_corr.csv, potency_engine_by_tier.csv, potency_master.csv (Emax).</li>
+ <li><b>Generator:</b> scripts/viz/build_pxr_page.py (fails the build if headline numbers drift from FINDING 050). If this page and the repo disagree, the repo wins.</li>
+ <li><b>Exemplar rule</b> (fixed in code before inspecting structures):</li>
+</ul>
+<pre id="rulePre" style="white-space:pre-wrap;word-break:break-word;font:11.5px Consolas,monospace;color:var(--muted);background:var(--panel2);padding:10px;border-radius:6px"></pre>
+</div></details>
+
+</main>
+<div class="foot">PXR structure track post-mortem &middot; post-hoc, exploratory &middot; generated from repo artifacts &middot; 3D by 3Dmol.js 2.4.2</div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+(function(){
+"use strict";
+const D = DATA;
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const root = document.documentElement;
+function css(v){ return getComputedStyle(root).getPropertyValue(v).trim(); }
+
+/* ---------------- theme ---------------- */
+function effTheme(){ return root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'); }
+try{ const t=localStorage.getItem('pxr-theme'); if(t==='light'||t==='dark') root.dataset.theme=t; }catch(e){}
+$('themeBtn').addEventListener('click',function(){
+  const t = effTheme()==='dark'?'light':'dark'; root.dataset.theme=t;
+  try{ localStorage.setItem('pxr-theme',t); }catch(e){}
+  if(window.__viewersReady) panels.forEach(p=>scene(p,false));
+});
+
+/* ---------------- glossary ---------------- */
+const G = {
+ lddt:['LDDT-PLI','A 0-to-1 score for how well a predicted ligand pose reproduces the crystal. For every ligand atom and nearby protein atom that are close in the crystal, it asks whether the same distance holds in the prediction. 1 means every such distance is preserved; 0 means none. It needs no superposition, so alignment tricks cannot inflate it. The challenge takes the better of the two crystal copies.','It is the primary leaderboard metric and the only score used on this page. Our scorer reproduced the leaderboard within 0.001 on the final entry (0.5651 vs 0.5640).'],
+ bisy:['BiSyRMSD','Binding-site-superposed, symmetry-corrected RMSD: align the protein pocket of the prediction onto the crystal, then measure the ligand atoms’ root-mean-square distance, allowing symmetric atom swaps. Lower is better; under 2 Å is usually called a success.','It is a secondary leaderboard metric. This page does not recompute it; every score here is LDDT-PLI.'],
+ oracle:['Oracle (pool oracle)','A best-case picker that peeks at the crystal and, for each ligand, takes the highest-scoring pose among those available. It cannot be done at submission time because it uses the answer.','It measures what is <i>in</i> the pool. The gap from our submission to the oracle is what better selection could win; the gap from the oracle to 0.9 is what only better generation could win.'],
+ truthoracle:['Truth-oracle','Any choice made using the true score, e.g. picking the best of 3 templates because you can see which one scores highest.','Marks numbers that are ceilings, not achievable predictions.'],
+ pool:['Pool','The candidate poses produced by 13 prediction models (one pose per model per ligand, typically 9–12 present for a ligand; two format-artefact sets, boltz1 and decaf, were excluded).','Our submission was chosen from candidates like these. Because it is one pose per model, not 20 samples per model, the pool oracle is a lower bound on what generation could supply.'],
+ selection:['Selection vs generation','Generation produces candidate poses; selection picks one to submit. If a good pose is in the pool but we submitted a worse one, that is a selection loss. If no good pose exists in the pool, that is a generation loss.','For potent ligands only 31% of the shortfall to 0.9 is selection; 69% is the pool lacking a ≥ 0.9 pose.'],
+ medoid:['Medoid / consensus','The medoid is the candidate most similar to all the others. Consensus selection picks it on the idea that when independent models agree, that pose is more likely right.','In FINDING 045, picking the cross-model medoid beat random by +0.034 on PXR (and +0.038 on CYP3A4). Model confidence scores, by contrast, did not rank poses.'],
+ pec50:['pEC50','Minus log10 of the concentration (in molar) at which a compound gives half its maximal effect in the PXR activity assay. pEC50 6 = 1 µM; each +1 is ten times stronger.','It defines the tiers: potent ≥ 6.0, moderate 5.5–6.0, weak < 5.5. The values are as released in the activity tables and the join was not re-audited.'],
+ emax:['Emax','The maximum effect the compound reaches in the assay (efficacy), recorded here as emax_pc in potency_master.csv, in the released units. EC50 is how little you need; Emax is how high it goes.','Shown in the ligand table for context. It was not used to define the tiers.'],
+ tier:['Tier','A potency band: potent (pEC50 ≥ 6.0, n = 29), moderate (5.5–6.0, n = 31), weak (< 5.5, n = 48), and no record (n = 76: 73 fragments + 3 drug-like never tested or without a curve).','The cut-offs were the only thing fixed before looking at any outcome. No-record ligands are never treated as weak.'],
+ mcs:['MCS (maximum common substructure)','The largest set of atoms and bonds two molecules share. It lets you lay a new molecule over a related crystal ligand by overlaying the shared chunk.','It is how analog transfer places a ligand onto a template. Bigger MCS fractions go with better scores (Spearman +0.40, exploratory).'],
+ transfer:['Analog transfer','Leave-one-out: take another ligand’s crystal pose as a template, overlay the shared MCS, build conformers of the target ligand, and keep the one that clashes least with the target’s own crystal protein (then lowest energy). It asks “how well could knowing how related ligands bind do?”','It is the only lever that approached the reproducibility ceiling, but it is optimistic: it uses the true holo protein, one crystal form, and (for best-of-3) the true score.'],
+ union:['Union (pool + transfer)','Per ligand, the better of the pool oracle and the analog-transfer result. Both pick with the truth, so it is the most generous ceiling in the study.','It gives {{potent.union}} for potent ligands, still short of 0.9 on average.'],
+ copies:['Chain A / B copy','The PXR crystals are a dimer: two copies of the protein (chains A and B) sit in each repeat unit, and a ligand may be bound in one or both (120 of 184 ligands have both). The two copies of the same ligand usually agree but not always.','The metric takes the better copy, and comparing A with B measures how reproducible the “truth” itself is. In the viewer, copy B is shown superposed in the copy A frame.'],
+ repro:['Crystal reproducibility ceiling (A↔B)','The mean LDDT-PLI of scoring copy A’s ligand against copy B and vice versa. If a perfect, independent re-determination of the structure would agree with itself only this well, expecting more from a predictor is hard to justify.','It is {{potent.rep}} for potent ligands. It is an expectation, not a hard cap: a prediction that matches one copy exactly can still score 1.0.'],
+ anchor:['Anchor contacts','The pocket interactions that nearly every ligand makes: hydrogen bonds to Gln285, Ser247 and His407, and hydrophobic contacts to Trp299, Phe288 and Tyr306. Peripheral contacts (Met323, Phe281, Leu411, the 205–210 loop) are the less common ones.','Models find the anchors (Gln285 91%, Trp299 99% in FINDING 045) and lose the periphery. For weak binders anchors are reproduced at about the potent rate, which argues their poses are real.'],
+ site2:['Second site','A ligand sitting more than ~4–6 Å away from the main pocket, in a different place on the protein.','It matters for fragments (17 ligands overall, 12 of them fragments) but costs nothing for the 29 potent ligands, all of which are in the main site.'],
+ clash:['Pocket clash / side chains','After superposing the pocket, the best pool pose has atoms closer than 2.2 Å to the crystal’s own protein atoms. The model’s pocket is the wrong shape for the real ligand.','It is the single largest piece of the generation shortfall for potent ligands (0.092 of 0.268, 34%).'],
+ bootstrap:['95% CI (bootstrap)','An interval from resampling ligands with replacement thousands of times; the range that holds 95% of the resampled means.','Ligands cluster into series, so these intervals treat them as more independent than they are and are probably too narrow.'],
+ cofold:['Co-folding','Models that predict the protein and ligand structure together from sequence and SMILES, rather than docking into a fixed protein.','All pool models here are of this kind. They place the pocket plausibly but not the exact side-chain shape the real ligand needs.'],
+ fragment:['Fragment (no record)','A small molecule (median 15 heavy atoms or fewer) soaked into crystals as a starting point; 73 of them have no activity record.','They are a different population: small, rigid, easier (22% of final poses ≥ 0.9), but 18% sit off the main site.'],
+ bootn:['Series','A group of chemically related ligands from the same design campaign (e.g. DL02 has 4 potent ligands). Series members share scaffolds.','A same-series template makes analog transfer far better (0.741 vs 0.512 across all ligands), and clustering makes CIs too narrow.'],
+ md:['Molecular dynamics (MD)','A physics simulation that lets every atom move over time under force-field forces, producing a trajectory of conformations.','None was run for PXR here. The 3D views are static poses, model ensembles and crystal copies. MD could test whether the real pocket is flexible enough to admit the poses the models miss.'],
+ posthoc:['Post-hoc / exploratory','Analyses chosen after seeing the results, with no pre-registered threshold. They suggest, they do not confirm.','All findings here are descriptive; ~30 comparisons were made with no multiplicity correction.']
+};
+G.series = G.bootn;
+const GKEYS = ['lddt','bisy','oracle','truthoracle','pool','selection','medoid','pec50','emax','tier','mcs','transfer','union','copies','repro','anchor','site2','clash','bootstrap','cofold','fragment','series','md','posthoc'];
+
+/* ---------------- numeric tokens ---------------- */
+const QN = {
+ final:'final (submitted) mean', oracle:'13-model pool oracle mean', rand:'mean score of a random pool pose',
+ or07:'frac pool oracle >= 0.7', f07:'frac final >= 0.7', or08:'frac pool oracle >= 0.8', f08:'frac final >= 0.8',
+ or09:'frac pool oracle >= 0.9', f09:'frac final >= 0.9',
+ rep:'crystal-copy reproducibility ceiling, mean LDDT-PLI of A->B and B->A (two-copy ligands)',
+ repbest:'best-of-two-copies version (mean of max(A->B,B->A))',
+ rep09:'frac of two-copy ligands with reproducibility ceiling >= 0.9',
+ rep095:'frac of two-copy ligands with reproducibility ceiling >= 0.95',
+ txmcs:'transfer variant C: MCS-selected template mean',
+ tx3:'transfer variant C: best-of-top-3-templates mean (truth-oracle)',
+ union:'transfer variant C: union(pool oracle, best-template) mean',
+ union09:'transfer variant C: frac union(pool, best-template) >= 0.9',
+ tx309:'transfer variant C: frac best-template alone >= 0.9',
+ both09:'frac two-copy ligands with reproducibility >=0.9 AND union(pool,transfer C) >=0.9'
+};
+function B(tier,key){ const q=QN[key]; const r=D.belief[tier]&&D.belief[tier][q]; if(!r) throw new Error('missing '+tier+'/'+key); return r; }
+function fmtTok(tier,key,f){
+  if(key==='tier'&&f==='n') return String(D.nByTier[tier]);
+  if(key==='corr0') return D.corr.filter(r=>r.subset==='all_with_record'&&r.x==='pEC50'&&r.y==='final').map(r=>r.rho.toFixed(3)+' ['+r.lo.toFixed(3)+', '+r.hi.toFixed(3)+']')[0];
+  const r=B(tier,key), p=x=>Math.round(x*100);
+  switch(f){
+   case undefined: return r.v.toFixed(3);
+   case 'n': return String(r.n);
+   case 'ci': return r.v.toFixed(3)+' ['+r.lo.toFixed(3)+', '+r.hi.toFixed(3)+']';
+   case 'rng': return r.lo.toFixed(3)+' to '+r.hi.toFixed(3);
+   case 'pct': return p(r.v)+'%';
+   case 'pcti': return p(r.v)+'%, CI '+p(r.lo)+'–'+p(r.hi)+'%';
+   case 'cnt': return String(Math.round(r.v*r.n));
+  }
+  throw new Error('bad token fmt '+f);
+}
+function expandTokens(html){
+  html = html.replace(/\{\{(\w+)\.(\w+)(?:\.(\w+))?\}\}/g,(m,t,k,f)=>fmtTok(t,k,f));
+  return html.replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(m,k,l)=>{ if(!G[k]) throw new Error('no glossary '+k);
+    return '<button type="button" class="term" data-g="'+k+'" aria-expanded="false">'+l+'</button>'; });
+}
+/* glossary entries may themselves contain tokens */
+Object.keys(G).forEach(k=>{ G[k]=G[k].map(s=>s.replace(/\{\{(\w+)\.(\w+)(?:\.(\w+))?\}\}/g,(m,t,kk,f)=>fmtTok(t,kk,f))); });
+$('content').innerHTML = expandTokens($('content').innerHTML);
+$('glist').innerHTML = GKEYS.map(k=>'<li><button type="button" class="term" data-g="'+k+'" aria-expanded="false">'+esc(G[k][0])+'</button></li>').join('');
+
+document.addEventListener('click',function(ev){
+  const btn = ev.target.closest && ev.target.closest('button.term');
+  const xb = ev.target.closest && ev.target.closest('button.gx');
+  if(xb){ const card=xb.closest('.gcard'); const b=card.previousElementSibling; card.remove(); if(b&&b.matches('button.term')){b.setAttribute('aria-expanded','false');b.focus();} return; }
+  if(!btn) return;
+  const nxt = btn.nextElementSibling;
+  if(nxt && nxt.classList.contains('gcard')){ nxt.remove(); btn.setAttribute('aria-expanded','false'); return; }
+  const g = G[btn.dataset.g]; if(!g) return;
+  const card = document.createElement('span'); card.className='gcard'; card.setAttribute('role','note');
+  card.innerHTML = '<button type="button" class="gx" aria-label="Close definition">&times;</button><b class="gt">'+esc(g[0])+'</b>'+g[1]+'<i class="gw">'+g[2]+'</i>';
+  btn.after(card); btn.setAttribute('aria-expanded','true');
+});
+
+/* ---------------- tier chart ---------------- */
+const TIERS=['potent','moderate','weak','no_record','ALL'];
+const TLAB={potent:'potent',moderate:'moderate',weak:'weak',no_record:'no record',ALL:'all'};
+const SER=[
+ {k:'final',c:'--s-final',l:'our submission',shape:'circle'},
+ {k:'oracle',c:'--s-oracle',l:'pool oracle (13 poses, peeks at truth)',shape:'square'},
+ {k:'tx3',c:'--s-tx3',l:'analog transfer, best of 3 (peeks)',shape:'diamond'},
+ {k:'union',c:'--s-union',l:'pool + transfer union (peeks)',shape:'tri'},
+ {k:'rep',c:'--s-rep',l:'crystal copy A↔B (truth vs itself)',shape:'ring'}
+];
+$('tierLegend').innerHTML = SER.map(s=>'<span><i style="background:var('+s.c+')"></i>'+esc(s.l)+'</span>').join('');
+function marker(shape,x,y,col,title){
+  const t='<title>'+esc(title)+'</title>';
+  if(shape==='circle') return '<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+col+'">'+t+'</circle>';
+  if(shape==='ring') return '<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="var(--panel)" stroke="'+col+'" stroke-width="2.2">'+t+'</circle>';
+  if(shape==='square') return '<rect x="'+(x-4)+'" y="'+(y-4)+'" width="8" height="8" fill="'+col+'">'+t+'</rect>';
+  if(shape==='diamond') return '<path d="M'+x+' '+(y-5.5)+' L'+(x+5.5)+' '+y+' L'+x+' '+(y+5.5)+' L'+(x-5.5)+' '+y+'Z" fill="'+col+'">'+t+'</path>';
+  return '<path d="M'+x+' '+(y-5)+' L'+(x+5)+' '+(y+4)+' L'+(x-5)+' '+(y+4)+'Z" fill="'+col+'">'+t+'</path>';
+}
+(function tierChart(){
+  const W=760,L=118,R=14,x0=0.4,x1=1.0,bandH=88,T=14,H=T+bandH*TIERS.length+28;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  for(let g=0.4;g<=1.0001;g+=0.1){ s+='<line x1="'+X(g)+'" x2="'+X(g)+'" y1="'+T+'" y2="'+(H-24)+'" stroke="var(--line)" stroke-width="1"/><text x="'+X(g)+'" y="'+(H-8)+'" text-anchor="middle">'+g.toFixed(1)+'</text>'; }
+  s+='<line x1="'+X(0.9)+'" x2="'+X(0.9)+'" y1="'+T+'" y2="'+(H-24)+'" stroke="var(--pink)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  TIERS.forEach((t,i)=>{
+    const y0=T+i*bandH;
+    if(i%2===0) s+='<rect x="0" y="'+y0+'" width="'+W+'" height="'+bandH+'" fill="var(--panel2)" opacity=".45"/>';
+    s+='<text class="tl" x="8" y="'+(y0+bandH/2-4)+'">'+TLAB[t]+'</text><text x="8" y="'+(y0+bandH/2+10)+'">n = '+D.nByTier[t]+'</text>';
+    SER.forEach((se,j)=>{
+      const r=B(t,se.k), y=y0+12+j*15.5, col='var('+se.c+')';
+      s+='<line x1="'+X(r.lo)+'" x2="'+X(r.hi)+'" y1="'+y+'" y2="'+y+'" stroke="'+col+'" stroke-width="2" opacity=".9"/>';
+      s+=marker(se.shape,X(r.v),y,col,TLAB[t]+' · '+se.l+': '+r.v.toFixed(3)+' ['+r.lo.toFixed(3)+', '+r.hi.toFixed(3)+'] n='+r.n);
+    });
+  });
+  s+='</svg>'; $('tierChart').innerHTML=s;
+  let tb='<thead><tr><th>tier (n)</th>'+SER.map(se=>'<th>'+esc(se.l.split(' (')[0])+'</th>').join('')+'</tr></thead><tbody>';
+  TIERS.forEach(t=>{ tb+='<tr><td>'+TLAB[t]+' ('+D.nByTier[t]+')</td>'+SER.map(se=>'<td class="n">'+fmtTok(t,se.k,'ci')+'</td>').join('')+'</tr>'; });
+  $('tierTable').innerHTML=tb+'</tbody>';
+})();
+
+/* ---------------- ladder ---------------- */
+(function ladder(){
+  const steps=[
+   {k:'final',c:'--s-final',l:'Our submitted entry',s:'What we actually scored on potent ligands.',sh:'f09'},
+   {k:'oracle',c:'--s-oracle',l:'Pool oracle: best of the 13 models’ poses',s:'Peeks at the truth to choose. One pose per model.',sh:'or09'},
+   {k:'tx3',c:'--s-tx3',l:'Analog transfer, best of 3 templates',s:'Leave-one-out from other crystals; truth picks the template; uses the true holo protein. Optimistic.',sh:'tx309'},
+   {k:'union',c:'--s-union',l:'Union of pool oracle and analog transfer',s:'Per ligand, whichever of the two is better. The most generous ceiling here.',sh:'union09'},
+   {k:'rep',c:'--s-rep',l:'Crystal copy A vs copy B',s:'The truth’s own reproducibility (26 two-copy ligands). Not a predictor.',sh:'rep09'}
+  ];
+  const p=v=>(v-0.5)/0.5*100;
+  let h='';
+  steps.forEach(st=>{
+    const r=B('potent',st.k), sh=B('potent',st.sh);
+    h+='<div class="row"><div class="lab">'+esc(st.l)+'<small>'+esc(st.s)+'</small></div>'
+     +'<div class="track"><div class="bar" style="width:'+p(r.v)+'%;background:var('+st.c+');opacity:.75"></div>'
+     +'<div class="ci" style="left:'+p(r.lo)+'%;width:'+(p(r.hi)-p(r.lo))+'%"></div>'
+     +'<div class="vl" style="left:'+p(0.9)+'%"></div><div class="vl" style="left:'+p(0.95)+'%"></div></div>'
+     +'<div class="val">mean '+r.v.toFixed(3)+' [CI '+r.lo.toFixed(3)+'–'+r.hi.toFixed(3)+'] &middot; share of potent ligands &ge; 0.9: '+Math.round(sh.v*100)+'% ('+Math.round(sh.lo*100)+'–'+Math.round(sh.hi*100)+')</div></div>';
+  });
+  h+='<div class="row"><div class="lab">The belief: 0.90 to 0.95<small>Not a measurement. Shown for scale.</small></div>'
+   +'<div class="track"><div class="band" style="left:'+p(0.9)+'%;width:'+(p(0.95)-p(0.9))+'%"></div>'
+   +'<div class="vl" style="left:'+p(0.9)+'%"></div><div class="vl" style="left:'+p(0.95)+'%"></div></div>'
+   +'<div class="val">for scale: the crystal copies reproduce at &ge; 0.95 for '+Math.round(B('potent','rep095').v*100)+'% of two-copy potent ligands</div></div>';
+  h+='<div class="axisnote">axis: 0.50 (left) to 1.00 (right)</div>';
+  $('ladder').innerHTML=h;
+})();
+
+/* ---------------- gap breakdown ---------------- */
+(function gap(){
+  const seg=$('gapSeg'); let cur='potent';
+  seg.innerHTML=TIERS.map(t=>'<button data-t="'+t+'" aria-pressed="'+(t===cur)+'">'+TLAB[t]+'</button>').join('');
+  const parts=[
+   ['selection','Better selection inside the existing pool','--s-oracle','A perfect selector, capped at 0.9. Cannot reach 0.9 alone.'],
+   ['pocket_clash','Pocket side chains (clash with the crystal’s own protein)','--s-final','Best pool pose has atoms < 2.2 Å from the crystal’s protein.'],
+   ['other_shift_conformer','Other conformer / partial shift','--s-union','Pose is shifted or the ligand conformer is off.'],
+   ['orientation','Orientation (principal-axis angle > 60°)','--pink','Best pool pose is turned the wrong way.'],
+   ['second_site','Second site / wrong place','--s-rep','Best pool pose is in a different place (> 4 Å).']
+  ];
+  function draw(){
+    const g=D.gap[cur], tot=g.final_shortfall;
+    const wp = (g.wrong_place||0);
+    const val={selection:g.selection,pocket_clash:g.pocket_clash,other_shift_conformer:g.other_shift_conformer,orientation:g.orientation,second_site:(g.second_site||0)+wp};
+    let h='<p>Mean shortfall to 0.9 per ligand ('+TLAB[cur]+', n = '+g.n+'): <b>'+tot.toFixed(3)+'</b></p><div class="stack" role="img" aria-label="Stacked bar of shortfall pieces">';
+    parts.forEach(p=>{ const w=val[p[0]]/tot*100; h+='<div style="width:'+w+'%;background:var('+p[2]+')" title="'+esc(p[1])+': '+val[p[0]].toFixed(3)+'"></div>'; });
+    h+='</div><div class="tblwrap"><table><thead><tr><th>piece</th><th>per ligand</th><th>share</th><th>what it means</th></tr></thead><tbody>';
+    parts.forEach(p=>{ h+='<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var('+p[2]+');margin-right:6px"></i>'+esc(p[1])+'</td><td class="n">'+val[p[0]].toFixed(3)+'</td><td class="n">'+Math.round(val[p[0]]/tot*100)+'%</td><td>'+esc(p[3])+'</td></tr>'; });
+    h+='</tbody></table></div>';
+    h+='<p>Generation subtotal (pool has no &ge; 0.9 pose): <b>'+g.pool_shortfall.toFixed(3)+'</b> ('+Math.round(g.pool_shortfall/tot*100)+'%), of which selection is the other <b>'+g.selection.toFixed(3)+'</b>. '
+     +'Parallel counterfactuals, not additive: [[transfer|analog transfer]] would close <b>'+g.transfer_closes.toFixed(3)+'</b> of the pool shortfall (best-of-3 template, optimistic); '
+     +'the truth’s own copy-to-copy shortfall is '+g['xcopy_cap_shortfall(two-copy only)'].toFixed(3)+' (two-copy ligands, n = '+g.n_two_copy+') and is not modelling error.</p>';
+    $('gapOut').innerHTML=expandTokens(h);
+  }
+  seg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; cur=b.dataset.t;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===cur)); draw(); });
+  draw();
+})();
+
+/* ---------------- weak-binder tables ---------------- */
+(function weak(){
+  const LB={main_site:'Ligand in the main site',two_copies:'Ligand present in both copies',x_mean:'Copy A vs copy B agreement (LDDT-PLI)',
+   copy_disagree_gt2A:'Copies differ by > 2 Å',bfac_ratio:'Ligand/pocket B-factor ratio (lower = more ordered)',buried_frac:'Buried fraction',
+   hb285:'Gln285 H-bond',hy288:'Phe288 contact',hy299:'Trp299 contact',hy306:'Tyr306 contact',hy323:'Met323 contact (peripheral)',heavy:'Heavy atoms'};
+  let h='<thead><tr><th>metric</th><th>potent</th><th>moderate</th><th>weak</th><th>fragments (no record)</th><th>weak vs potent</th><th>fragment vs potent</th></tr></thead><tbody>';
+  D.q2.forEach(r=>{ h+='<tr><td>'+esc(LB[r.metric]||r.metric)+'</td><td class="n">'+esc(r.potent)+'</td><td class="n">'+esc(r.moderate)+'</td><td class="n">'+esc(r.weak)+'</td><td class="n">'+esc(r.fragment_no_record)+'</td><td class="n">'+esc(r.d_weak_vs_potent)+'</td><td class="n">'+esc(r.d_fragment_no_record_vs_potent)+'</td></tr>'; });
+  $('q2Table').innerHTML=h+'</tbody>';
+  const sub={all_with_record:'all with a record',potent:'potent',moderate:'moderate',weak:'weak'};
+  const XL={pEC50:'pEC50','LE':'ligand efficiency',heavy:'heavy atoms',buried_frac:'buried fraction'};
+  let c='<thead><tr><th>subset</th><th>n</th><th>x</th><th>vs score</th><th>Spearman ρ [95% CI]</th></tr></thead><tbody>';
+  D.corr.filter(r=>r.x==='pEC50'||r.x==='LE').forEach(r=>{ c+='<tr><td>'+esc(sub[r.subset]||r.subset)+'</td><td class="n">'+r.n+'</td><td>'+esc(XL[r.x]||r.x)+'</td><td>'+(r.y==='final'?'our submission':'pool oracle')+'</td><td class="n">'+r.rho.toFixed(3)+' ['+r.lo.toFixed(3)+', '+r.hi.toFixed(3)+']</td></tr>'; });
+  $('corrTable').innerHTML=c+'</tbody>';
+})();
+
+/* ---------------- engines ---------------- */
+(function eng(){
+  const rows=D.eng.filter(r=>r.tier==='potent').sort((a,b)=>b.mean-a.mean);
+  $('engTable').innerHTML='<thead><tr><th>engine</th><th>potent ligands covered</th><th>mean LDDT-PLI</th><th>share of poses &ge; 0.9</th></tr></thead><tbody>'
+   +rows.map(r=>'<tr><td>'+esc(r.engine)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.mean.toFixed(3)+'</td><td class="n">'+Math.round(r.ge0_9*100)+'%</td></tr>').join('')+'</tbody>';
+  $('rulePre').textContent=D.rule;
+})();
+
+/* ---------------- ligand table ---------------- */
+const EX={}; D.structs.forEach(s=>EX[s.sid]=s);
+let panels=[];
+(function table(){
+  const f3=v=>v==null?'—':v.toFixed(3);
+  const COLS=[
+   {k:'sid',l:'ligand',t:'s'},{k:'tier',l:'tier',t:'s',r:r=>'<span class="badge t-'+r.tier+'">'+TLAB[r.tier]+'</span>'},
+   {k:'pEC50',l:'pEC50',f:v=>v==null?'—':v.toFixed(2)},{k:'emax_pc',l:'Emax %',f:v=>v==null?'—':v.toFixed(0)},
+   {k:'series',l:'series',t:'s'},{k:'heavy',l:'heavy atoms',f:v=>v==null?'—':String(v)},
+   {k:'final',l:'submitted',f:f3},{k:'oracle_pool',l:'pool oracle',f:f3},
+   {k:'transfer_C_mcs_sel',l:'transfer, MCS',f:f3},{k:'transfer_C_tmpl_oracle',l:'transfer, best of 3',f:f3},
+   {k:'cross_copy_lddt',l:'A↔B',f:f3},
+   {k:'exemplar',l:'3D',t:'s',r:r=>EX[r.sid]?'<span class="badge" style="color:var(--cyan);border-color:var(--cyan)">3D</span>':''}
+  ];
+  let sortK='sid',dir=1,ft='all',q='';
+  $('ligTable').tHead.innerHTML='<tr>'+COLS.map(c=>'<th scope="col" data-k="'+c.k+'"><button type="button">'+c.l+'</button></th>').join('')+'</tr>';
+  $('tblTier').innerHTML=['all'].concat(TIERS.slice(0,4)).map(t=>'<button data-t="'+t+'" aria-pressed="'+(t==='all')+'">'+(t==='all'?'all':TLAB[t])+'</button>').join('');
+  function draw(){
+    let rows=D.tiers.filter(r=>(ft==='all'||r.tier===ft)&&(!q||(r.sid+' '+(r.series||'')).toLowerCase().includes(q)));
+    const col=COLS.find(c=>c.k===sortK);
+    rows.sort((a,b)=>{ let x=a[sortK],y=b[sortK];
+      if(sortK==='exemplar'){x=EX[a.sid]?0:1;y=EX[b.sid]?0:1;}
+      if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+      return (x<y?-1:x>y?1:0)*dir; });
+    $('ligTable').tBodies[0].innerHTML=rows.map(r=>'<tr data-sid="'+esc(r.sid)+'" class="'+(EX[r.sid]?'ex':'')+'"'+(EX[r.sid]?' tabindex="0" title="Click to load in the 3D viewer"':'')+'>'
+      +COLS.map(c=>'<td class="'+(c.f?'n':'')+'">'+(c.r?c.r(r):(c.f?c.f(r[c.k]):esc(r[c.k]==null?'—':r[c.k])))+'</td>').join('')+'</tr>').join('');
+    $('tblCount').textContent=rows.length+' of '+D.tiers.length+' ligands';
+    $('ligTable').tHead.querySelectorAll('th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sortK?(dir>0?'ascending':'descending'):'none'));
+  }
+  $('ligTable').tHead.addEventListener('click',e=>{ const th=e.target.closest('th'); if(!th) return;
+    if(sortK===th.dataset.k) dir=-dir; else { sortK=th.dataset.k; dir=1; } draw(); });
+  $('tblTier').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ft=b.dataset.t;
+    $('tblTier').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); });
+  $('tblQ').addEventListener('input',e=>{ q=e.target.value.trim().toLowerCase(); draw(); });
+  function pick(tr){
+    if(!tr) return; const sid=tr.dataset.sid;
+    document.querySelectorAll('#ligTable tr.sel').forEach(x=>x.classList.remove('sel'));
+    if(!EX[sid]){ $('tblMsg').textContent=sid+': no 3D data. Only the 16 exemplar ligands carry coordinates.'; return; }
+    tr.classList.add('sel');
+    $('tblMsg').textContent=sid+' loaded in panel '+(tgt+1)+' of the 3D viewer.';
+    $('sec-viewer').open=true; ensureViewers(); loadInto(tgt,sid); $('vgrid').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('ligTable').tBodies[0].addEventListener('click',e=>pick(e.target.closest('tr')));
+  $('ligTable').tBodies[0].addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e.target.closest('tr')); }});
+  draw();
+  /* rows that have no 3D data get a message too */
+  $('ligTable').tBodies[0].addEventListener('click',e=>{ const tr=e.target.closest('tr'); if(tr&&!EX[tr.dataset.sid]) $('tblMsg').textContent=tr.dataset.sid+': no 3D data. Only the 16 exemplar ligands carry coordinates.'; });
+})();
+
+/* ================= 3D viewer ================= */
+let tgt=0;
+const ROLE={potent_best:'potent · predicted well',potent_worst:'potent · predicted badly',weak_good:'weak · predicted well',weak_bad:'weak · flagged unstable, lowest-scoring'};
+const GROUPS=['potent_best','potent_worst','weak_good','weak_bad'];
+const DEFAULTS=[D.structs.find(s=>s.group==='potent_best').sid,D.structs.find(s=>s.group==='potent_worst').sid,
+                D.structs.find(s=>s.group==='weak_good').sid,D.structs.find(s=>s.group==='weak_bad').sid];
+const REC={}; D.tiers.forEach(r=>REC[r.sid]=r);
+const S={mode:'static',chain:'A',final:true,best:true,transfer:true,pool:false,pocket:true,labels:true,sync:true,spin:false,
+         morphT:0,morphTarget:'final',ens:0,ensTimer:null,morphRaf:null,morphDir:1};
+const KEYRES={247:'Ser247',285:'Gln285',288:'Phe288',299:'Trp299',306:'Tyr306',323:'Met323',407:'His407'};
+
+function poseBy(ex,pred){ return ex.poses.find(pred)||null; }
+const crystal=(ex,ch)=>poseBy(ex,p=>p.kind==='crystal'&&p.truth_chain===ch);
+const byKind=(ex,k)=>poseBy(ex,p=>p.kind===k);
+const poolList=ex=>ex.poses.filter(p=>p.kind==='pool_best'||p.kind==='pool').sort((a,b)=>b.lddt_pli-a.lddt_pli);
+function scoreColor(l){ const h=Math.max(0,Math.min(1,l))*120; return 'hsl('+h.toFixed(0)+',75%,'+css('--lt')+')'; }
+function hslHex(str){ /* 3Dmol wants hex or css colour names; convert hsl() to hex */
+  const m=/hsl\((\d+),(\d+)%,(\d+)%\)/.exec(str); if(!m) return str;
+  const h=+m[1]/360,s=+m[2]/100,l=+m[3]/100; const a=s*Math.min(l,1-l);
+  const f=n=>{ const k=(n+h*12)%12; const c=l-a*Math.max(-1,Math.min(k-3,9-k,1)); return Math.round(255*c).toString(16).padStart(2,'0'); };
+  return '#'+f(0)+f(8)+f(4);
+}
+const gradHex=l=>hslHex(scoreColor(l));
+
+const pocketCache={};
+function pocketOf(ex){
+  if(pocketCache[ex.sid]) return pocketCache[ex.sid];
+  const ca=crystal(ex,'A').xyz, atoms=[], keyPos=[];
+  ex.pocket.forEach(res=>{
+    const at=res[2]; let near=false;
+    for(const a of at){ for(const q of ca){ const dx=a[1]-q[0],dy=a[2]-q[1],dz=a[3]-q[2]; if(dx*dx+dy*dy+dz*dz<42.25){near=true;break;} } if(near) break; }
+    if(!near) return;
+    const base=atoms.length;
+    at.forEach(a=>atoms.push({elem:a[0].replace(/[0-9]/g,'').charAt(0),x:a[1],y:a[2],z:a[3],bonds:[],bondOrder:[]}));
+    for(let i=0;i<at.length;i++) for(let j=i+1;j<at.length;j++){
+      const dx=at[i][1]-at[j][1],dy=at[i][2]-at[j][2],dz=at[i][3]-at[j][3];
+      if(dx*dx+dy*dy+dz*dz<3.8){ atoms[base+i].bonds.push(base+j);atoms[base+i].bondOrder.push(1);atoms[base+j].bonds.push(base+i);atoms[base+j].bondOrder.push(1); }
+    }
+    if(KEYRES[res[0]]){ let sx=0,sy=0,sz=0; at.forEach(a=>{sx+=a[1];sy+=a[2];sz+=a[3];}); keyPos.push({t:KEYRES[res[0]],x:sx/at.length,y:sy/at.length,z:sz/at.length,resn:res[1]}); }
+  });
+  return pocketCache[ex.sid]={atoms,keyPos};
+}
+function ligAtoms(ex,xyz){
+  const at=ex.atoms.map((a,i)=>({elem:a[1],x:xyz[i][0],y:xyz[i][1],z:xyz[i][2],bonds:[],bondOrder:[]}));
+  ex.bonds.forEach(b=>{ at[b[0]].bonds.push(b[1]);at[b[0]].bondOrder.push(1);at[b[1]].bonds.push(b[0]);at[b[1]].bondOrder.push(1); });
+  return at;
+}
+function addLig(v,ex,xyz,color,r,op){
+  const m=v.addModel(); m.addAtoms(ligAtoms(ex,xyz)); m.setStyle({},{stick:{radius:r,color:color,opacity:op==null?1:op}}); return m;
+}
+function refPose(ex){ return (S.chain==='B'&&crystal(ex,'B'))?crystal(ex,'B'):crystal(ex,'A'); }
+function targetPose(ex){
+  if(S.morphTarget==='final') return byKind(ex,'final');
+  if(S.morphTarget==='pool_best') return byKind(ex,'pool_best');
+  return byKind(ex,'transfer');
+}
+const LAB_TARGET={final:'our submission',pool_best:'best pool pose',transfer:'analog-transfer pose'};
+
+function scene(p,fit){
+  const v=p.viewer, ex=EX[p.sid]; if(!v||!ex) return;
+  const col={crystal:css('--p-crystal'),copyb:css('--p-copyb'),final:css('--p-final'),best:css('--p-best'),transfer:css('--p-transfer'),pocket:css('--p-pocket')};
+  v.setBackgroundColor(css('--viewbg'),1);
+  v.removeAllModels(); v.removeAllShapes(); v.removeAllLabels(); p.morph=null;
+  const pk=pocketOf(ex);
+  if(S.pocket){ const pm=v.addModel(); pm.addAtoms(pk.atoms); pm.setStyle({},{stick:{radius:0.055,color:col.pocket,opacity:.85}}); }
+  if(S.pocket&&S.labels) pk.keyPos.forEach(k=>v.addLabel(k.t,{position:{x:k.x,y:k.y,z:k.z},fontSize:10,fontColor:css('--ink'),backgroundColor:css('--viewbg'),backgroundOpacity:.6,borderThickness:0,inFront:true}));
+  const chips=[]; let lines=[], fitModel=null;
+  const A=crystal(ex,'A'), Bp=crystal(ex,'B');
+  const chip=(c,txt,val)=>chips.push('<span><i style="background:'+c+'"></i>'+esc(txt)+' <b>'+val+'</b></span>');
+  if(S.mode==='static'){
+    if(S.chain!=='B'||!Bp){ fitModel=addLig(v,ex,A.xyz,col.crystal,0.2); chip(col.crystal,'crystal copy A','1.00'); }
+    if(S.chain==='B'||S.chain==='both'){
+      if(Bp){ const m=addLig(v,ex,Bp.xyz,col.copyb,0.2); if(!fitModel) fitModel=m; chip(col.copyb,'crystal copy B (vs A)',Bp.lddt_pli.toFixed(2)); }
+      else chip(col.copyb,'no copy B for this ligand','—');
+    }
+    if(S.pool) poolList(ex).filter(q=>q.kind==='pool').forEach(q=>addLig(v,ex,q.xyz,gradHex(q.lddt_pli),0.1,0.75));
+    const tf=byKind(ex,'transfer'), bs=byKind(ex,'pool_best'), fn=byKind(ex,'final');
+    if(S.transfer&&tf) { addLig(v,ex,tf.xyz,col.transfer,0.15); chip(col.transfer,'analog transfer ('+tf.template+')',tf.lddt_pli.toFixed(2)); }
+    if(S.best&&bs){ addLig(v,ex,bs.xyz,col.best,0.15); chip(col.best,'best pool ('+bs.engine+')',bs.lddt_pli.toFixed(2)); }
+    if(S.final&&fn){ addLig(v,ex,fn.xyz,col.final,0.15); chip(col.final,'submitted ('+fn.engine+')',fn.lddt_pli.toFixed(2)); }
+    if(S.pool) chip('linear-gradient(90deg,'+gradHex(0)+','+gradHex(.5)+','+gradHex(1)+')','other pool poses, red low to green high','');
+    lines.push('static overlay');
+  } else {
+    const rp=refPose(ex), tp=S.mode==='morph'?targetPose(ex):poolList(ex)[S.ens%poolList(ex).length];
+    fitModel=addLig(v,ex,rp.xyz,col.crystal,0.1,0.55);
+    chip(col.crystal,'crystal copy '+rp.truth_chain+' (ghost)',rp.truth_chain==='A'?'1.00':rp.lddt_pli.toFixed(2));
+    if(S.chain==='both') lines.push('(both: using copy A as the reference)');
+    if(S.mode==='morph'){
+      if(!tp){ lines.push('no '+LAB_TARGET[S.morphTarget]+' for this ligand'); }
+      else{
+        const c=S.morphTarget==='final'?col.final:S.morphTarget==='pool_best'?col.best:col.transfer;
+        const m=addLig(v,ex,rp.xyz,c,0.22); p.morph={model:m,from:rp.xyz,to:tp.xyz};
+        chip(c,LAB_TARGET[S.morphTarget]+(tp.engine&&tp.engine!=='crystal'?' ('+tp.engine+')':''),tp.lddt_pli.toFixed(2));
+        let d=0; for(let i=0;i<rp.xyz.length;i++){ const a=rp.xyz[i],b=tp.xyz[i]; d+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); }
+        p.meanShift=d/rp.xyz.length; applyMorph(p);
+      }
+    } else {
+      const pl=poolList(ex); const c=gradHex(tp.lddt_pli);
+      addLig(v,ex,tp.xyz,c,0.22);
+      chip(c,'pool pose '+(S.ens%pl.length+1)+' of '+pl.length+' ('+tp.engine+')',tp.lddt_pli.toFixed(2));
+      lines.push('ensemble: pose '+(S.ens%pl.length+1)+'/'+pl.length+' · '+tp.engine+' · LDDT-PLI '+tp.lddt_pli.toFixed(2));
+    }
+  }
+  p.chipsEl.innerHTML=chips.join('');
+  p.scoreEl.innerHTML=lines.map(esc).join('<br>');
+  if(fit&&fitModel){ v.zoomTo({model:fitModel}); v.zoom(0.85); }
+  v.render();
+}
+function applyMorph(p){
+  if(!p.morph) return; const t=S.morphT/100, m=p.morph.model, at=m.selectedAtoms({}), f=p.morph.from, o=p.morph.to;
+  for(let i=0;i<at.length&&i<f.length;i++){ at[i].x=f[i][0]+(o[i][0]-f[i][0])*t; at[i].y=f[i][1]+(o[i][1]-f[i][1])*t; at[i].z=f[i][2]+(o[i][2]-f[i][2])*t; }
+  p.viewer.render();
+  p.scoreEl.innerHTML='morph '+S.morphT+'% · mean atom shift to '+LAB_TARGET[S.morphTarget]+': '+p.meanShift.toFixed(2)+' Å (at 100%)';
+}
+function head(p){
+  const ex=EX[p.sid], r=REC[p.sid];
+  p.roleEl.textContent=ROLE[ex.group]||ex.group;
+  p.metaEl.textContent=ex.sid+' · series '+(r.series||'—')+' · pEC50 '+(r.pEC50==null?'—':r.pEC50.toFixed(2))+' · submitted '+(r.final==null?'—':r.final.toFixed(2))+' · pool oracle '+r.oracle_pool.toFixed(2);
+}
+function loadInto(i,sid){
+  const p=panels[i]; if(!p||!EX[sid]) return; p.sid=sid; p.sel.value=sid; head(p);
+  if(p.viewer){ scene(p,true); }
+}
+window.__loadInto=loadInto; window.__panels=()=>panels;
+
+let syncing=false;
+function buildViewers(){
+  const grid=$('vgrid');
+  grid.innerHTML=DEFAULTS.map((sid,i)=>'<div class="vpanel"><div class="vhead"><span class="role"></span>'
+    +'<select aria-label="Ligand for panel '+(i+1)+'">'+GROUPS.map(g=>'<optgroup label="'+esc(ROLE[g])+'">'+D.structs.filter(s=>s.group===g).map(s=>'<option value="'+s.sid+'">'+s.sid+' · submitted '+REC[s.sid].final.toFixed(2)+'</option>').join('')+'</optgroup>').join('')+'</select>'
+    +'<span class="meta"></span></div><div class="vp"><div class="score"></div></div><div class="chips"></div></div>').join('');
+  panels=[...grid.children].map((el,i)=>{
+    const p={i:i,el:el,sid:DEFAULTS[i],sel:el.querySelector('select'),roleEl:el.querySelector('.role'),metaEl:el.querySelector('.meta'),
+             host:el.querySelector('.vp'),scoreEl:el.querySelector('.score'),chipsEl:el.querySelector('.chips'),viewer:null,morph:null};
+    p.sel.value=p.sid; head(p);
+    p.sel.addEventListener('change',()=>loadInto(i,p.sel.value));
+    return p;
+  });
+  window.__viewersReady=false;
+  if(!window.$3Dmol){ panels.forEach(p=>p.host.insertAdjacentHTML('afterbegin','<div class="nogl">3Dmol could not be loaded (needs network access to the CDN).</div>')); return; }
+  panels.forEach(p=>{
+    try{
+      p.viewer=$3Dmol.createViewer(p.host,{backgroundColor:'rgba(0,0,0,0)',antialias:true});
+      p.viewer.setViewChangeCallback(function(view){
+        if(!S.sync||syncing) return; syncing=true;
+        try{ panels.forEach(o=>{ if(o===p||!o.viewer) return; const cur=o.viewer.getView(); for(let k=4;k<8;k++) cur[k]=view[k]; /* view = [x,y,z,zoomDist,qx,qy,qz,qw]; copy only the rotation */ o.viewer.setView(cur); }); }finally{ syncing=false; }
+      });
+      scene(p,true);
+    }catch(err){ p.host.insertAdjacentHTML('afterbegin','<div class="nogl">3D view unavailable here (WebGL could not start): '+esc(err.message||err)+'</div>'); p.viewer=null; }
+  });
+  window.__viewersReady=true;
+  if(window.ResizeObserver) panels.forEach(p=>new ResizeObserver(()=>{ if(p.viewer&&p.host.clientWidth){p.viewer.resize();p.viewer.render();} }).observe(p.host));
+}
+function rescene(fit){ panels.forEach(p=>{ if(p.viewer) scene(p,!!fit); }); }
+function legend(){
+  const it=[['--p-crystal','crystal (truth)'],['--p-copyb','crystal copy B'],['--p-final','our submitted pose'],['--p-best','best pool pose'],['--p-transfer','analog-transfer pose'],['--p-pocket','pocket side chains (thin)']];
+  $('vLegend').innerHTML=it.map(x=>'<span><i style="background:var('+x[0]+')"></i>'+x[1]+'</span>').join('')+'<span><i style="background:linear-gradient(90deg,'+gradHex(0)+','+gradHex(.5)+','+gradHex(1)+')"></i>pool poses by LDDT-PLI (0 to 1)</span>';
+}
+
+function stopAnim(){ if(S.ensTimer){clearInterval(S.ensTimer);S.ensTimer=null;} if(S.morphRaf){cancelAnimationFrame(S.morphRaf);S.morphRaf=null;} $('ensPlay').textContent='play'; $('morphPlay').textContent='play'; }
+function ensStep(d){ const n=Math.max(...panels.map(p=>poolList(EX[p.sid]).length)); S.ens=(S.ens+d+n*1000)%n; $('ensLbl').textContent='pose '+(S.ens+1)+' of up to '+n+' (sorted by LDDT-PLI, best first)'; rescene(false); }
+function wireViewerControls(){
+  const setPressed=(seg,fn)=>seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',fn(b)));
+  $('modeSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; stopAnim(); S.mode=b.dataset.m;
+    setPressed($('modeSeg'),x=>x===b); $('ctlStatic').classList.toggle('hide',S.mode!=='static'); $('ctlMorph').classList.toggle('hide',S.mode!=='morph'); $('ctlEns').classList.toggle('hide',S.mode!=='ens');
+    if(S.mode==='ens') ensStep(0); else rescene(false); });
+  $('chainSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.chain=b.dataset.c; setPressed($('chainSeg'),x=>x===b); rescene(true); });
+  [['vFinal','final'],['vBest','best'],['vTransfer','transfer'],['vPool','pool'],['vPocket','pocket'],['vLabels','labels'],['vSync','sync']].forEach(([id,k])=>{
+    $(id).addEventListener('change',e=>{ S[k]=e.target.checked; if(k!=='sync') rescene(false); }); });
+  $('morphTarget').addEventListener('change',e=>{ S.morphTarget=e.target.value; rescene(false); });
+  $('morphT').addEventListener('input',e=>{ S.morphT=+e.target.value; $('morphLbl').textContent=(S.morphT===0?'crystal ':S.morphT===100?'prediction ':'blend ')+S.morphT+'%'; panels.forEach(applyMorph); });
+  $('morphPlay').addEventListener('click',()=>{
+    if(S.morphRaf){ stopAnim(); return; } $('morphPlay').textContent='pause';
+    (function step(){ S.morphT+=S.morphDir*1.5; if(S.morphT>=100){S.morphT=100;S.morphDir=-1;} if(S.morphT<=0){S.morphT=0;S.morphDir=1;}
+      $('morphT').value=S.morphT; $('morphLbl').textContent='blend '+Math.round(S.morphT)+'%'; panels.forEach(applyMorph); S.morphRaf=requestAnimationFrame(step); })();
+  });
+  $('ensPlay').addEventListener('click',()=>{ if(S.ensTimer){stopAnim();return;} $('ensPlay').textContent='pause'; S.ensTimer=setInterval(()=>ensStep(1),+$('ensSpeed').value); });
+  $('ensSpeed').addEventListener('change',()=>{ if(S.ensTimer){ clearInterval(S.ensTimer); S.ensTimer=setInterval(()=>ensStep(1),+$('ensSpeed').value);} });
+  $('ensPrev').addEventListener('click',()=>{ stopAnim(); ensStep(-1); }); $('ensNext').addEventListener('click',()=>{ stopAnim(); ensStep(1); });
+  $('vSpin').addEventListener('click',()=>{ S.spin=!S.spin; panels.forEach(p=>p.viewer&&p.viewer.spin(S.spin?'y':false)); $('vSpin').textContent=S.spin?'stop':'spin'; });
+  $('vReset').addEventListener('click',()=>rescene(true));
+  $('tgtSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; tgt=+b.dataset.p; setPressed($('tgtSeg'),x=>x===b); });
+  addEventListener('resize',()=>panels.forEach(p=>{ if(p.viewer){p.viewer.resize();p.viewer.render();} }));
+}
+legend(); wireViewerControls();
+$('vfoot').textContent='Exemplar ligands: '+D.structs.map(s=>s.sid).join(', ')+'.';
+/* WebGL canvases need a laid-out (visible) container: build the viewers the first time the dropdown opens. */
+let built=false;
+function ensureViewers(){ if(built) return; built=true; buildViewers(); }
+$('sec-viewer').addEventListener('toggle',function(){ if(this.open){ ensureViewers(); setTimeout(()=>panels.forEach(p=>{ if(p.viewer){p.viewer.resize();scene(p,true);} }),60); } });
+window.__ensureViewers=ensureViewers;
+
+/* auto-open dropdown when a hash targets it */
+if(location.hash&&$(location.hash.slice(1))&&$(location.hash.slice(1)).tagName==='DETAILS') $(location.hash.slice(1)).open=true;
+/* table clicks before the viewer was ever opened: build then load */
+})();
+</script>
+</body>
+</html>
