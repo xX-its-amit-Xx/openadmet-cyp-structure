@@ -1,0 +1,22 @@
+{
+ "PXR_no_exclusion_LEAKY": {
+  "n": 176,
+  "median": 0.5773809523809523,
+  "mean": 0.5487914440671022
+ },
+ "PXR_family_excluded": {
+  "n": 176,
+  "median": 0.5714285714285714,
+  "mean": 0.5499624496520057
+ },
+ "CYP3A4_no_exclusion_LEAKY": {
+  "n": 80,
+  "median": 0.6568627450980392,
+  "mean": 0.5907223676305206
+ },
+ "CYP3A4_family_excluded": {
+  "n": 80,
+  "median": 0.5773809523809523,
+  "mean": 0.5672678525986565
+ }
+}

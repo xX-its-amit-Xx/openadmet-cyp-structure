@@ -1,0 +1,11 @@
+{
+ "biolip_rows": 989058,
+ "biolip_entries": 153608,
+ "drop_nucleic_peptide": 274485,
+ "drop_additive": 11922,
+ "drop_sugar": 40589,
+ "drop_inorganic_or_size_or_unknown": 326964,
+ "sites_kept": 335098,
+ "entries_kept": 98947,
+ "codes_kept": 40151
+}

@@ -1,0 +1,79 @@
+{
+ "PXR": {
+  "n_ligands": 184,
+  "n_usable": 176,
+  "n_zero_decoys": 8,
+  "fired_code_exclusions": 0,
+  "decoys_median": 14.0,
+  "decoys_lt10": 57,
+  "prior_fam": [
+   0.5714285714285714,
+   0.5,
+   0.6190505053082885
+  ],
+  "prior_strict": [
+   0.5773809523809523,
+   0.5,
+   0.6201824482002687
+  ],
+  "baseline": [
+   0.7269176136363636,
+   0.6666666666666666,
+   0.7632195723684208
+  ],
+  "diff_fam_minus_base": -0.15548904220779225,
+  "diff_paired_median": -0.11547619047619051,
+  "null_median_mean": 0.5124183725739513,
+  "null_p99": 0.6396837751289806,
+  "null_max": 0.6666666666666666,
+  "sens_ge10": {
+   "n": 119,
+   "prior_fam": 0.625,
+   "baseline": 0.75
+  },
+  "frac_gt_half": 0.5454545454545454,
+  "pass_threshold": false,
+  "pass_null": false,
+  "pass_baseline": false,
+  "pass": false
+ },
+ "CYP3A4": {
+  "n_ligands": 87,
+  "n_usable": 80,
+  "n_zero_decoys": 7,
+  "fired_code_exclusions": 9,
+  "decoys_median": 9.5,
+  "decoys_lt10": 40,
+  "prior_fam": [
+   0.5773809523809523,
+   0.4444444444444444,
+   0.7416666666666667
+  ],
+  "prior_strict": [
+   0.5278637770897833,
+   0.41883116883116883,
+   0.7669683257918551
+  ],
+  "baseline": [
+   0.2792207792207792,
+   0.17444219066937122,
+   0.5
+  ],
+  "diff_fam_minus_base": 0.2981601731601731,
+  "diff_paired_median": 0.2222222222222222,
+  "null_median_mean": 0.3879665982844703,
+  "null_p99": 0.6396638655462185,
+  "null_max": 0.6666666666666666,
+  "sens_ge10": {
+   "n": 40,
+   "prior_fam": 0.49719887955182074,
+   "baseline": 0.5063025210084033
+  },
+  "frac_gt_half": 0.5375,
+  "pass_threshold": false,
+  "pass_null": false,
+  "pass_baseline": true,
+  "pass": false
+ },
+ "G1_pass": false
+}
