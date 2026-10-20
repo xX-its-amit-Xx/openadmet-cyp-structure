@@ -127,3 +127,17 @@ Every one of the 28 ligands has at least one PB-passing BioEmu 2 pose (6 of 6 un
 Trigger: A2b met the frozen expansion rule (M1 >= Boltz - 0.02 and M6 >= +0.03 in the pilot table); the user logged in to OpenProtein after being told the extension would spend credits. Pilot figures after the last batch arrived (280/280 samples): M1 0.5639 vs 0.5415, M6 +0.0375 (CI [+0.012, +0.075]), PB pass 51.4%; verdict unchanged (not BETTER, raw COMPLEMENT).
 Setup identical to A2b (uploaded 6,979-sequence MSA, 10 replicate jobs x 1 sample, sampler 3x200, batch 4, tag `bakeoff_a2c`, ligands in `data/processed/engines/protenix_ext_ligands.csv`). Same Fe-SG < 3 A manipulation check.
 Decision rules: A3 rules exactly (UNSEEN subset after 2023-06-01 for BETTER/COMPLEMENT; PB-gated union oracle vs extra Boltz samples at Boltz draws seed 7 and seed 11 as the control; COMPLEMENT counts only if it survives that control). Test-set use only as a tail rescuer and only after the user is told. The 20 test ligands are untouched.
+
+---
+## A2c RESULT - 2026-10-24 (Protenix-v2, all 87 validation ligands = A2b 28 + A2c 59; 870/870 samples)
+**Manipulation check: PASSED.** Fe-SG < 3 A in 100% of samples (A2c median 2.31 A), ligand within 12 A of the iron in 100%.
+**Raw metrics (`a3_metrics.py`, Boltz(10) seed 7):**
+- ALL n=87: M1 0.6085 vs 0.5752 (diff +0.0333, CI [+0.010, +0.057]); oracle 0.6883 vs 0.6676; PB pass 48.2% vs 86.2%; M6 +0.0543 (CI [+0.036, +0.074]).
+- UNSEEN n=24 (the decisive subset): M1 0.6236 vs 0.5720 (diff +0.0516, CI [+0.003, +0.099]); oracle 0.7225 vs 0.6818; PB pass 52.1% vs 91.3%; M6 +0.0711 (CI [+0.039, +0.108]). SEEN n=63: M1 +0.0263, M6 +0.0478 (no large seen/unseen gap).
+**Frozen rules applied literally:** BETTER needs M3 not worse than Boltz by more than 10 points; Protenix is 39 points worse -> **not BETTER**, although its raw M1 clears +0.03 with a CI excluding 0. COMPLEMENT on raw M6 (+0.0711, CI excludes 0).
+**Pre-declared control (PB-gated union oracle vs the same number of extra Boltz samples):**
+- seed 7: ALL gated gain eng +0.0372 vs extra-Boltz +0.0282 (eng - ctl +0.0090, CI [-0.010, +0.028]); UNSEEN +0.0591 vs +0.0444 (+0.0147, CI [-0.023, +0.053]).
+- seed 11: ALL +0.0351 vs +0.0252 (+0.0099, CI [-0.008, +0.028]); UNSEEN +0.0440 vs +0.0148 (+0.0292, CI [-0.0005, +0.062]).
+No CI excludes 0 in any of the four cells; the point estimates favour Protenix by +0.009 to +0.029. Under the declared reading ("COMPLEMENT only counts if it survives the control") it is **not established as COMPLEMENT**; it is the closest any engine has come.
+**After-the-fact descriptive checks (not part of the rules; they do not change the verdict):** with PoseBusters failures zeroed as the portal does, Protenix alone is far worse than Boltz: gated mean LDDT-PLI 0.280 vs 0.499 (ALL, seed 7; diff -0.219, CI [-0.269, -0.169]), and best passing pose per ligand 0.624 vs 0.661 (-0.037, CI [-0.074, -0.002]; UNSEEN -0.019, CI includes 0). So its raw M1 advantage is a pose-quality advantage that the PoseBusters gate erases: its good poses fail PB checks (83 of 87 ligands still have at least one passing pose).
+**Reading:** the raw LDDT-PLI edge is real but not usable as it stands; the open question is whether the PB failures are repairable (for example local relaxation of the failing checks) and whether the repaired poses keep their score. That is a new pre-registered question, and it applies equally to OpenDDE. Not added to the test pipeline. Test ligands untouched.
