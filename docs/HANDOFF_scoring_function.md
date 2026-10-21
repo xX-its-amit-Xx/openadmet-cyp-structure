@@ -18,8 +18,8 @@ features**. Task T5 (generating the poses) is done; you are scoring them.
 
 - **Poses + labels:** https://huggingface.co/datasets/xX-its-amit-Xx/cyp-cofold-poses
 - **Methods, code, and the full findings record:** https://github.com/xX-its-amit-Xx/openadmet-cyp-structure
-- **Live campaign dashboard:** https://openadmet-cyp-dashboard.vercel.app
-- **Pose inspector (3D, interactive):** https://openadmet-cyp-dashboard.vercel.app/structures
+- **Live campaign dashboard:** https://openadmet-cyp-dashboard.ashenoy000.workers.dev
+- **Pose inspector (3D, interactive):** https://openadmet-cyp-dashboard.ashenoy000.workers.dev/structures
 
 Reload the HuggingFace dataset whenever you need fresh data; it is the shared surface.
 Upload your own poses there too, in the same layout, so the pipeline stays one bucket.
@@ -146,7 +146,7 @@ These cost us real time. Each produces a plausible-looking wrong number.
 
 ## Navigating the dashboard
 
-- **https://openadmet-cyp-dashboard.vercel.app** — campaign board. Approach cards for both
+- **https://openadmet-cyp-dashboard.ashenoy000.workers.dev** — campaign board. Approach cards for both
   tracks with status and headline metric; blockers; the metric tiles. Driven by
   `site/campaign.json`, so it is data rather than prose.
 - **/structures** — the pose inspector. Rotate, toggle crystal vs best vs worst prediction,
