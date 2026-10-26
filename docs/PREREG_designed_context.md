@@ -37,3 +37,21 @@ Prior for P1 is modest (the trimer is the only context that matches the real con
 **Downstream gate (pre-registered in P2 above, unchanged):** take the top 5 binders per epitope; co-fold CYP3A4 + binder + heme + ligand for the 28 pilot ligands; measure FINDING 027 admission of the crystal ligand in the CYP3A4 chain against the same-engine monomer pool. PASS: admission >= 60% of pilot ligands AND median enrichment >= 3, AND the F/G region (210-216) of the predicted state lies > 2 A from the 116 crystal conformations for at least some samples (otherwise the state is redundant by FINDING 028). FAIL stops P2 and P3.
 **Secondary-binding inference** remains descriptive only (5 distinct peripheral ligands of evidence).
 **Expectation:** low prior, for the reasons already stated; one more reason is that the binder can only change CYP3A4's predicted conformation if the co-folder lets partner chains move the F/G loop, which P1 is testing with natural partners first.
+
+---
+## P1 RESULT - 2026-10-26 (Protenix-v2 on OpenProtein, 28 pilot ligands x 10 replicates x 3 contexts = 840 samples; script `scripts/partners/p1_analyze.py`, tables `data/processed/engines/p1_*`)
+**Validity:** Fe-SG < 3 A in 100% of all 840 samples; the chain-A extraction (heme bound to Cys442, ligand copy nearest that heme) worked for every sample. Dimer: 1 of 280 jobs failed server-side and was retried in place; partners b5 and POR-FMN complete.
+**Results (chain A, vs the same-engine Protenix monomer pool = the A2b samples; admission = FINDING 027 definition, cutoff 2.2 A; ligand-bootstrap 95% CIs):**
+| context | admission | M1 mean LDDT-PLI | oracle | PB pass |
+|---|---|---|---|---|
+| monomer (A2b) | 0.471 | 0.5639 | 0.6323 | 0.514 |
+| + cytochrome b5 | 0.468 (-0.004, CI [-0.061, +0.057]) | 0.5557 (-0.008, CI [-0.037, +0.013]) | 0.5821 (-0.050, CI [-0.079, -0.029]) | 0.550 (+0.036) |
+| + POR FMN domain | 0.468 (-0.004, CI [-0.079, +0.057]) | 0.5725 (+0.009, CI [-0.009, +0.027]) | 0.6137 (-0.019, CI [-0.043, +0.011]) | 0.568 (+0.054) |
+| dimer (2 x CYP3A4) | 0.400 (-0.071, CI [-0.125, -0.025]) | 0.5360 (-0.028, CI [-0.067, +0.004]) | 0.5826 (-0.050, CI [-0.094, -0.007]) | 0.500 (-0.014) |
+**Frozen P1 gate (admission +15 points AND M1 not worse by > 0.02 AND PB not worse by > 10 points):**
+- Against the SAME-ENGINE monomer (the fair baseline): **FAIL for all three contexts.** Admission moves by -0.4, -0.4 and -7.1 points against the +15 required; the dimer also loses 0.028 on M1 (> 0.02).
+- Against the prereg's literal 28.8% figure (that is the BOLTZ monomer): admission of b5 and POR-FMN is +18.0 points and would clear +15, but that gap is the engine difference, not the partner: the Protenix monomer already admits 47.1%. They still **FAIL** the PoseBusters condition against Boltz (55.0% and 56.8% against 81-86%, about 25-30 points worse). The dimer fails admission (+11.2) and M1.
+**Verdict: P1 FAILS. Partner proteins and an oligomer do not open the CYP3A4 pocket in this engine.** The pocket is nearly identical across the monomer, b5 and POR-FMN contexts (admission differs by under 1 point), consistent with the rigidity in FINDING 028; the dimer is worse, not better. P2 and P3 do not become more likely: a designed binder is another partner chain, and three partner contexts moved the pocket by under one point.
+**Limits:** pilot of 28 ligands (6 unseen); one engine; chain-A extraction assumes the ligand copy nearest the heme is the pocket ligand; the trimer (the real construct) is not tested because the hosted engine caps total protein length at 1400 residues. A null here does not prove the trimer is harmless for the cryo-EM truth.
+**Post-hoc observation (not part of the gate):** same-engine admission is 47.1% for Protenix against 28.8% for Boltz, i.e. Protenix builds a more open pocket. That fits its higher raw LDDT-PLI and its poor PoseBusters pass rate (A2c): it places ligands where Boltz's pocket would exclude them, but those poses clash. This is a possible explanation of the raw edge, not tested.
+**Status:** P2 (designed binders) stays gated; the early-start design run was only authorised pending the Boltz login and cost estimate, and P1 lowers its prior further. Nothing touches the test ligands.
