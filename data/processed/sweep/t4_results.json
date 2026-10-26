@@ -1,0 +1,153 @@
+{
+ "n": 87,
+ "mean_n_ref": 7.172413793103448,
+ "bootstrap": "20000 ligand resamples, seed 1, percentile 95% CI",
+ "means": {
+  "random": 0.5768985277370666,
+  "inc": 0.616390821289471,
+  "mbr": 0.631782361404212,
+  "oracle": 0.6974911759706286,
+  "random_g": 0.49258976088112166,
+  "inc_g": 0.5479836806275606,
+  "mbr_g": 0.5615068912855539,
+  "random_p": 0.5764394523418676,
+  "inc_bp": 0.6130036244111793,
+  "mbr_bp": 0.6247285691181473
+ },
+ "same_pick_frac": 0.3103448275862069,
+ "primary": {
+  "mbr_minus_random": {
+   "mean": 0.054883833667145304,
+   "lo": 0.03671307760321215,
+   "hi": 0.07478051285166891,
+   "p_le0": 0.0
+  },
+  "inc_minus_random": {
+   "mean": 0.0394922935524043,
+   "lo": 0.02336665050001795,
+   "hi": 0.05654024155005014,
+   "p_le0": 0.0
+  },
+  "mbr_minus_inc": {
+   "mean": 0.015391540114740998,
+   "lo": -0.0023155373037750497,
+   "hi": 0.03366633480648086,
+   "p_le0": 0.0443
+  }
+ },
+ "by_class": {
+  "type_II_coordinated": {
+   "n": 72,
+   "random": 0.6026487579624121,
+   "inc": 0.6409956327214199,
+   "mbr": 0.6505863579060132,
+   "oracle": 0.7095786007544718,
+   "inc_minus_random": {
+    "mean": 0.038346874759007804,
+    "lo": 0.021685193117917653,
+    "hi": 0.05605756880142849
+   },
+   "mbr_minus_random": {
+    "mean": 0.04793759994360098,
+    "lo": 0.031702706747595816,
+    "hi": 0.06549080912991137
+   },
+   "mbr_minus_inc": {
+    "mean": 0.009590725184593177,
+    "lo": -0.005253469325169279,
+    "hi": 0.02447943340503424
+   },
+   "same_pick_frac": 0.3194444444444444
+  },
+  "type_I_active_site": {
+   "n": 15,
+   "random": 0.4532974226554084,
+   "inc": 0.49828772641611585,
+   "mbr": 0.5415231781955665,
+   "oracle": 0.6394715370081805,
+   "inc_minus_random": {
+    "mean": 0.04499030376070755,
+    "lo": -0.001728031884058196,
+    "hi": 0.10039458443185864
+   },
+   "mbr_minus_random": {
+    "mean": 0.08822575554015807,
+    "lo": 0.02135616439501926,
+    "hi": 0.16414177955513062
+   },
+   "mbr_minus_inc": {
+    "mean": 0.04323545177945054,
+    "lo": -0.030502974551641738,
+    "hi": 0.120790080218045
+   },
+   "same_pick_frac": 0.26666666666666666
+  }
+ },
+ "pb_gated_score_selected_pose_or_0": {
+  "mbr_minus_inc": {
+   "mean": 0.013523210657993239,
+   "lo": -0.027328951650452717,
+   "hi": 0.055870125021168844,
+   "p_le0": 0.26425
+  },
+  "mbr_minus_random": {
+   "mean": 0.06891713040443213,
+   "lo": 0.026552263007846372,
+   "hi": 0.10919137021746132,
+   "p_le0": 0.00075
+  },
+  "inc_minus_random": {
+   "mean": 0.055393919746438876,
+   "lo": 0.012483028415811245,
+   "hi": 0.0966164014862255,
+   "p_le0": 0.0063
+  }
+ },
+ "pb_best_passing_by_criterion": {
+  "mbr_minus_inc": {
+   "mean": 0.01172494470696805,
+   "lo": -0.0052104642598486935,
+   "hi": 0.02916459740071771,
+   "p_le0": 0.08785
+  },
+  "mbr_minus_random": {
+   "mean": 0.04828911677627964,
+   "lo": 0.030951703051700002,
+   "hi": 0.06741516842207546,
+   "p_le0": 0.0
+  },
+  "inc_minus_random": {
+   "mean": 0.036564172069311604,
+   "lo": 0.020243246119754144,
+   "hi": 0.05428622584780499,
+   "p_le0": 0.0
+  },
+  "ligands_with_no_passing_pose": 0,
+  "pb_pass_rate": 0.8505747126436781
+ },
+ "verdict": {
+  "gain_over_incumbent": 0.015391540114740998,
+  "ci_excludes_0": false,
+  "gain_ge_0.010": true,
+  "typeI_gain_positive": true,
+  "typeII_gain_positive": true,
+  "verdict": "NOT PASS (point gain clears +0.010 but the CI includes 0; the prereg defines no band between PASS and FAIL, so PASS is not achieved)"
+ },
+ "POST_HOC": {
+  "within_ligand_rho_mbr_vs_truth_mean": 0.3483302811636776,
+  "within_ligand_rho_negxeng_vs_truth_mean": 0.2581585082006353,
+  "within_ligand_rho_mbr_vs_negxeng_mean": 0.6234707679819651,
+  "frac_ligands_mbr_rho_positive": 0.7816091954022989,
+  "frac_ligands_xeng_rho_positive": 0.7586206896551724,
+  "null_random_selector_gain": {
+   "p95": 0.013905124227432205,
+   "p99": 0.019092923059581945
+  },
+  "mbr_gain_over_random_p_vs_null": 0.0,
+  "n_ligands_picks_differ": 60,
+  "when_differ_mbr_minus_inc_mean": 0.022317733166374445,
+  "when_differ_mbr_wins": 35,
+  "when_differ_inc_wins": 25,
+  "pooled_within_ligand_demeaned_corr_mbr_truth": 0.6338729839699047
+ }
+}

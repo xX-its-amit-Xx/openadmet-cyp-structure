@@ -1,0 +1,19 @@
+{
+ "n": 87,
+ "status_counts": {
+  "ok": 87
+ },
+ "n_mismatch_primary": 0,
+ "n_mismatch_incl_totalH": 0,
+ "by_type": {
+  "mm_charge": 0,
+  "mm_tautomer_ringNH": 0,
+  "mm_stereo_absent": 0,
+  "mm_stereo_opposite": 0,
+  "mm_total_H": 0,
+  "mm_nonok_status": 0
+ },
+ "entry_vs_ccd_heavy_mismatch": 2,
+ "G0_threshold": 9,
+ "G0_met": false
+}

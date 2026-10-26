@@ -1,0 +1,18 @@
+{
+ "flip_stereo": {
+  "detected": 71,
+  "tested": 71
+ },
+ "add_charge": {
+  "detected": 78,
+  "tested": 78
+ },
+ "move_ringNH": {
+  "detected": 1,
+  "tested": 2
+ },
+ "drop_stereo": {
+  "detected": 71,
+  "tested": 71
+ }
+}
