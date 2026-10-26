@@ -1,0 +1,4 @@
+id,smiles,cls
+A1CIW,c1ccc(cc1)C(c2ccccc2)([C@@H]3CCN(C3)CCc4ccc5c(c4)CCO5)C(=O)N,type_I_active_site
+MYT,CC(C)(c1cccnc1)C(=O)c2cccnc2,type_II_coordinated
+RIT,CC(C)c1nc(cs1)CN(C)C(=O)N[C@@H](C(C)C)C(=O)N[C@@H](Cc2ccccc2)C[C@@H]([C@H](Cc3ccccc3)NC(=O)OCc4cncs4)O,type_II_coordinated

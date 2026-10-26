@@ -1,0 +1,25 @@
+{
+ "match": {
+  "full": {
+   "inh": 3,
+   "tdi": 3,
+   "single": 3,
+   "emax": 3,
+   "any": 3
+  },
+  "flat": {
+   "inh": 3,
+   "tdi": 3,
+   "single": 3,
+   "emax": 3,
+   "any": 3
+  },
+  "n_val": 87
+ },
+ "G0_pass_(>=30)": false,
+ "matched_ids": [
+  "A1CIW",
+  "MYT",
+  "RIT"
+ ]
+}
