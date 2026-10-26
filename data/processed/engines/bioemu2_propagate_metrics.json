@@ -1,0 +1,158 @@
+{
+ "seed1": {
+  "px": {
+   "n_poses": 280,
+   "n_scored_after": 280,
+   "pb_pass_before": 0.5142857142857142,
+   "pb_pass_after": 0.9821428571428571,
+   "n_pb_pass_before": 144,
+   "d_lddt_on_prior_pass_mean": -0.022092648696617714,
+   "d_lddt_on_prior_pass_ligand_ci": [
+    -0.0372,
+    -0.0159
+   ],
+   "raw_lddt_before_mean": 0.5638663911354611,
+   "raw_lddt_after_mean": 0.5373559627835982,
+   "gated_before": 0.2690309290035572,
+   "gated_after": 0.5261439369448849,
+   "gated_after_minus_before": 0.2571130079413278,
+   "gated_after_minus_before_ci": [
+    0.1722,
+    0.3444
+   ],
+   "unseen_gated_after_minus_before": 0.09661593863647837
+  },
+  "bz": {
+   "n_poses": 280,
+   "n_scored_after": 279,
+   "pb_pass_before": 0.8142857142857143,
+   "pb_pass_after": 0.9714285714285714,
+   "n_pb_pass_before": 228,
+   "d_lddt_on_prior_pass_mean": -0.029770824991751595,
+   "d_lddt_on_prior_pass_ligand_ci": [
+    -0.0374,
+    -0.0222
+   ],
+   "raw_lddt_before_mean": 0.544640880531934,
+   "raw_lddt_after_mean": 0.5146059404359545,
+   "gated_before": 0.4536729691574618,
+   "gated_after": 0.5000122472701525,
+   "gated_after_minus_before": 0.04633927811269066,
+   "gated_after_minus_before_ci": [
+    0.0083,
+    0.0869
+   ],
+   "unseen_gated_after_minus_before": -0.0312530650926901
+  },
+  "iii": {
+   "px_after_gated": 0.5261439369448849,
+   "boltz_gated": 0.4536729691574618,
+   "diff": 0.07247096778742317,
+   "ci": [
+    0.0179,
+    0.1275
+   ],
+   "unseen_diff": 0.036249507472986414,
+   "n_unseen": 6,
+   "unrepaired_px_minus_boltz": -0.18464204015390462,
+   "unrepaired_ci": [
+    -0.2763,
+    -0.0977
+   ],
+   "repaired_boltz_minus_boltz": 0.04633927811269066,
+   "repaired_boltz_ci": [
+    0.0083,
+    0.0869
+   ],
+   "repaired_px_minus_repaired_boltz": 0.026131689674732523,
+   "repaired_px_minus_repaired_boltz_ci": [
+    -0.0071,
+    0.0611
+   ]
+  },
+  "PASS": {
+   "i_pb_ge_80": true,
+   "ii_no_move_ge_-0.03": true,
+   "iii_gated_ge_+0.03_ci_excl_0": true,
+   "ALL": true
+  }
+ },
+ "seed2": {
+  "px": {
+   "n_poses": 280,
+   "n_scored_after": 280,
+   "pb_pass_before": 0.5142857142857142,
+   "pb_pass_after": 0.9571428571428572,
+   "n_pb_pass_before": 144,
+   "d_lddt_on_prior_pass_mean": -0.020389445672779546,
+   "d_lddt_on_prior_pass_ligand_ci": [
+    -0.0424,
+    -0.0183
+   ],
+   "raw_lddt_before_mean": 0.5638663911354611,
+   "raw_lddt_after_mean": 0.538658281427574,
+   "gated_before": 0.2690309290035572,
+   "gated_after": 0.5112741881867923,
+   "gated_after_minus_before": 0.2422432591832351,
+   "gated_after_minus_before_ci": [
+    0.1542,
+    0.3319
+   ],
+   "unseen_gated_after_minus_before": 0.05326726647876939
+  },
+  "bz": {
+   "n_poses": 280,
+   "n_scored_after": 279,
+   "pb_pass_before": 0.8142857142857143,
+   "pb_pass_after": 0.9571428571428572,
+   "n_pb_pass_before": 228,
+   "d_lddt_on_prior_pass_mean": -0.029061651507523142,
+   "d_lddt_on_prior_pass_ligand_ci": [
+    -0.0357,
+    -0.0205
+   ],
+   "raw_lddt_before_mean": 0.544640880531934,
+   "raw_lddt_after_mean": 0.515656220068245,
+   "gated_before": 0.4536729691574618,
+   "gated_after": 0.4939268662625615,
+   "gated_after_minus_before": 0.04025389710509968,
+   "gated_after_minus_before_ci": [
+    0.001,
+    0.0813
+   ],
+   "unseen_gated_after_minus_before": -0.02297379304443592
+  },
+  "iii": {
+   "px_after_gated": 0.5112741881867923,
+   "boltz_gated": 0.4536729691574618,
+   "diff": 0.05760121902933044,
+   "ci": [
+    0.0029,
+    0.1121
+   ],
+   "unseen_diff": -0.007099164684722552,
+   "n_unseen": 6,
+   "unrepaired_px_minus_boltz": -0.18464204015390462,
+   "unrepaired_ci": [
+    -0.2763,
+    -0.0977
+   ],
+   "repaired_boltz_minus_boltz": 0.04025389710509968,
+   "repaired_boltz_ci": [
+    0.001,
+    0.0813
+   ],
+   "repaired_px_minus_repaired_boltz": 0.017347321924230774,
+   "repaired_px_minus_repaired_boltz_ci": [
+    -0.018,
+    0.0534
+   ]
+  },
+  "PASS": {
+   "i_pb_ge_80": true,
+   "ii_no_move_ge_-0.03": true,
+   "iii_gated_ge_+0.03_ci_excl_0": true,
+   "ALL": true
+  }
+ }
+}

@@ -1,0 +1,7 @@
+n ligands = 28
+M1 engine 0.5440  Boltz(10) 0.5415  Boltz(20) 0.5461  diff 0.0024 CI [-0.0413  0.0473]
+M2 oracle engine 0.6437  Boltz 0.6372
+M3 PB pass rate engine 0.939
+M4 ligands>=0.7: engine 0.393 Boltz 0.571
+M5 spearman 0.748 p=0.000
+M6 union oracle - Boltz oracle 0.0594 CI [0.0266 0.0963]
