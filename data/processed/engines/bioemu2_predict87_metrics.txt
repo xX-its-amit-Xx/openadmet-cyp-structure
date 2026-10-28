@@ -1,0 +1,13 @@
+[ALL] n=87 M1 eng 0.5934 Boltz 0.5752 diff +0.0182 CI [-0.0103  0.0472] | M2 oracle 0.6924 vs 0.6676 | M3 PB eng 0.952 Boltz 0.862 | M6 +0.0672 CI [0.0465 0.09  ]
+[UNSEEN] n=24 M1 eng 0.5964 Boltz 0.5720 diff +0.0244 CI [-0.029   0.0809] | M2 oracle 0.6937 vs 0.6818 | M3 PB eng 0.933 Boltz 0.913 | M6 +0.0644 CI [0.0253 0.1141]
+[SEEN] n=63 M1 eng 0.5923 Boltz 0.5765 diff +0.0158 CI [-0.0179  0.0498] | M2 oracle 0.6919 vs 0.6622 | M3 PB eng 0.959 Boltz 0.843 | M6 +0.0683 CI [0.0447 0.0939]
+--- Boltz draw seed 7 ---
+[ALL] n=87 raw M6 eng +0.0672 vs extra-Boltz +0.0299 | PB-gated gain eng +0.0705 CI [0.0496 0.0934] vs extra-Boltz +0.0282 CI [0.0155 0.0434] | eng - ctl +0.0423 CI [0.0209 0.0647] | ligands with >=1 PB-pass eng pose 87/87
+[UNSEEN] n=24 raw M6 eng +0.0644 vs extra-Boltz +0.0370 | PB-gated gain eng +0.0685 CI [0.0296 0.1177] vs extra-Boltz +0.0444 CI [0.0143 0.0844] | eng - ctl +0.0241 CI [-0.0081  0.0604] | ligands with >=1 PB-pass eng pose 24/24
+--- Boltz draw seed 11 ---
+[ALL] n=87 raw M6 eng +0.0651 vs extra-Boltz +0.0272 | PB-gated gain eng +0.0675 CI [0.0478 0.0889] vs extra-Boltz +0.0252 CI [0.0157 0.0367] | eng - ctl +0.0423 CI [0.0216 0.0647] | ligands with >=1 PB-pass eng pose 87/87
+[UNSEEN] n=24 raw M6 eng +0.0449 vs extra-Boltz +0.0147 | PB-gated gain eng +0.0437 CI [0.0178 0.0753] vs extra-Boltz +0.0148 CI [0.0054 0.0278] | eng - ctl +0.0289 CI [-0.0014  0.0634] | ligands with >=1 PB-pass eng pose 24/24
+n ligands = 0
+Traceback (most recent call last):
+  File "D:\Users\ashenoy00000\.windsurf\OpenADMET-cyp-structure\scripts\engines\pilot_metrics.py", line 21, in <module>
+870 1.0 1.0 0.9517241379310345 0.5934131257171364

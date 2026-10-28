@@ -1,0 +1,319 @@
+{
+ "seed": "1",
+ "n_px": 870,
+ "n_bz": 870,
+ "n_px_scored_after": 868,
+ "n_bz_scored_after": 868,
+ "by_subset": {
+  "ALL87": {
+   "i_px_pb_pass_after": 0.9713,
+   "px_pb_pass_before": 0.4816,
+   "ii_dLDDT_on_prior_pass_pooled": -0.0297,
+   "ii_dLDDT_on_prior_pass_ligand": {
+    "mean": -0.0307,
+    "ci": [
+     -0.0361,
+     -0.0253
+    ],
+    "n": 83
+   },
+   "px_raw_before_after": [
+    0.6083,
+    0.5734
+   ],
+   "iii_px_repaired_gated_minus_boltz_unrepaired": {
+    "mean": 0.0563,
+    "ci": [
+     0.0249,
+     0.0888
+    ],
+    "n": 87
+   },
+   "gated_px_before_after": [
+    0.28,
+    0.5555
+   ],
+   "gated_bz_before_after": [
+    0.4992,
+    0.5226
+   ],
+   "px_repair_gain_gated": {
+    "mean": 0.2755,
+    "ci": [
+     0.231,
+     0.3201
+    ],
+    "n": 87
+   },
+   "bz_repair_gain_gated": {
+    "mean": 0.0233,
+    "ci": [
+     0.0019,
+     0.0472
+    ],
+    "n": 87
+   },
+   "bz_pb_pass_before_after": [
+    0.8621,
+    0.969
+   ],
+   "DECISIVE_px_repaired_minus_bz_repaired": {
+    "mean": 0.0329,
+    "ci": [
+     0.0125,
+     0.0535
+    ],
+    "n": 87
+   },
+   "PASS": {
+    "i": true,
+    "ii": true,
+    "iii": true,
+    "ALL_THREE": true
+   },
+   "decisive_verdict": "repaired Protenix beats repaired Boltz"
+  },
+  "UNSEEN": {
+   "i_px_pb_pass_after": 0.9708,
+   "px_pb_pass_before": 0.5208,
+   "ii_dLDDT_on_prior_pass_pooled": -0.0257,
+   "ii_dLDDT_on_prior_pass_ligand": {
+    "mean": -0.0277,
+    "ci": [
+     -0.041,
+     -0.015
+    ],
+    "n": 23
+   },
+   "px_raw_before_after": [
+    0.6236,
+    0.5883
+   ],
+   "iii_px_repaired_gated_minus_boltz_unrepaired": {
+    "mean": 0.051,
+    "ci": [
+     -0.0084,
+     0.1091
+    ],
+    "n": 24
+   },
+   "gated_px_before_after": [
+    0.3107,
+    0.5689
+   ],
+   "gated_bz_before_after": [
+    0.5179,
+    0.5275
+   ],
+   "px_repair_gain_gated": {
+    "mean": 0.2582,
+    "ci": [
+     0.1729,
+     0.3444
+    ],
+    "n": 24
+   },
+   "bz_repair_gain_gated": {
+    "mean": 0.0097,
+    "ci": [
+     -0.0196,
+     0.0421
+    ],
+    "n": 24
+   },
+   "bz_pb_pass_before_after": [
+    0.9125,
+    0.9708
+   ],
+   "DECISIVE_px_repaired_minus_bz_repaired": {
+    "mean": 0.0413,
+    "ci": [
+     -0.0069,
+     0.0879
+    ],
+    "n": 24
+   },
+   "PASS": {
+    "i": true,
+    "ii": true,
+    "iii": false,
+    "ALL_THREE": false
+   },
+   "decisive_verdict": "repair helps, Protenix not shown to matter (CI includes 0)"
+  }
+ },
+ "extra_boltz_control": {
+  "seed7": {
+   "ALL87": {
+    "repairedPx_gain": {
+     "mean": 0.0413,
+     "ci": [
+      0.0253,
+      0.0592
+     ],
+     "n": 87
+    },
+    "unrepairedPx_gain": {
+     "mean": 0.0372,
+     "ci": [
+      0.022,
+      0.0544
+     ],
+     "n": 87
+    },
+    "extraBoltz_gain": {
+     "mean": 0.0282,
+     "ci": [
+      0.0155,
+      0.0434
+     ],
+     "n": 87
+    },
+    "repaired_minus_ctl": {
+     "mean": 0.0131,
+     "ci": [
+      -0.0034,
+      0.0299
+     ],
+     "n": 87
+    },
+    "unrepaired_minus_ctl": {
+     "mean": 0.009,
+     "ci": [
+      -0.0096,
+      0.0278
+     ],
+     "n": 87
+    }
+   },
+   "UNSEEN": {
+    "repairedPx_gain": {
+     "mean": 0.053,
+     "ci": [
+      0.0277,
+      0.0827
+     ],
+     "n": 24
+    },
+    "unrepairedPx_gain": {
+     "mean": 0.0591,
+     "ci": [
+      0.027,
+      0.0971
+     ],
+     "n": 24
+    },
+    "extraBoltz_gain": {
+     "mean": 0.0444,
+     "ci": [
+      0.0143,
+      0.0844
+     ],
+     "n": 24
+    },
+    "repaired_minus_ctl": {
+     "mean": 0.0086,
+     "ci": [
+      -0.0275,
+      0.0434
+     ],
+     "n": 24
+    },
+    "unrepaired_minus_ctl": {
+     "mean": 0.0147,
+     "ci": [
+      -0.0227,
+      0.0526
+     ],
+     "n": 24
+    }
+   }
+  },
+  "seed11": {
+   "ALL87": {
+    "repairedPx_gain": {
+     "mean": 0.0398,
+     "ci": [
+      0.0248,
+      0.057
+     ],
+     "n": 87
+    },
+    "unrepairedPx_gain": {
+     "mean": 0.0351,
+     "ci": [
+      0.0215,
+      0.0506
+     ],
+     "n": 87
+    },
+    "extraBoltz_gain": {
+     "mean": 0.0252,
+     "ci": [
+      0.0157,
+      0.0367
+     ],
+     "n": 87
+    },
+    "repaired_minus_ctl": {
+     "mean": 0.0146,
+     "ci": [
+      -0.0007,
+      0.0305
+     ],
+     "n": 87
+    },
+    "unrepaired_minus_ctl": {
+     "mean": 0.0099,
+     "ci": [
+      -0.0079,
+      0.0284
+     ],
+     "n": 87
+    }
+   },
+   "UNSEEN": {
+    "repairedPx_gain": {
+     "mean": 0.0408,
+     "ci": [
+      0.0197,
+      0.0652
+     ],
+     "n": 24
+    },
+    "unrepairedPx_gain": {
+     "mean": 0.044,
+     "ci": [
+      0.0189,
+      0.0731
+     ],
+     "n": 24
+    },
+    "extraBoltz_gain": {
+     "mean": 0.0148,
+     "ci": [
+      0.0054,
+      0.0278
+     ],
+     "n": 24
+    },
+    "repaired_minus_ctl": {
+     "mean": 0.026,
+     "ci": [
+      0.0005,
+      0.0527
+     ],
+     "n": 24
+    },
+    "unrepaired_minus_ctl": {
+     "mean": 0.0292,
+     "ci": [
+      -0.0005,
+      0.0615
+     ],
+     "n": 24
+    }
+   }
+  }
+ }
+}
