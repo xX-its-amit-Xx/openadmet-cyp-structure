@@ -87,3 +87,45 @@ def to_heme_frame_transform(cx):
     y = np.cross(n, x)
     M = np.stack([x, y, n])          # rows = new axes
     return M, -(M @ fe)
+
+
+# ---- two readings of LDDT-PLI (Amendment 2) -------------------------------------------
+def lddt_reading(model, ref, perm, reading, radius=6.0, thr=(0.5, 1, 2, 4)):
+    """reading 'repo'  = reference contacts only (repo scorer, primary; matches PXR board to 0.001).
+       reading 'mdl'   = also counts model-only contacts to reference binding-site residues
+                         (portal-replica CANDIDATE, unconfirmed: live-10 0.4405 vs board 0.4326)."""
+    ri = {(r, a): i for i, (_c, r, a) in enumerate(ref.prot_key)}
+    mi = {(r, a): i for i, (_c, r, a) in enumerate(model.prot_key)}
+    shared = sorted(set(ri) & set(mi))
+    if not shared:
+        return float("nan")
+    R = np.array([ri[k] for k in shared]); M = np.array([mi[k] for k in shared])
+    resn = np.array([k[0] for k in shared])
+    lr = ref.lig_xyz[perm]; lm = model.lig_xyz[:len(perm)]
+    dr = np.linalg.norm(lr[:, None] - ref.prot_xyz[R][None], axis=2)
+    dm = np.linalg.norm(lm[:, None] - model.prot_xyz[M][None], axis=2)
+    mask = dr < radius
+    if reading == "mdl":
+        env = np.isin(resn, list(set(resn[mask.any(0)])))
+        mask = mask | ((dm < radius) & env[None])
+    if not mask.any():
+        return float("nan")
+    diff = np.abs(dm[mask] - dr[mask])
+    return float(np.mean([(diff < t).mean() for t in thr]))
+
+
+def score_pose_all(model, copies):
+    """Per truth copy: dict(repo, mdl, bisy, lp, ok). Mapping by RMSD-best isomorphism (as repo)."""
+    out = {}
+    for tc in copies:
+        ref = tc.cx
+        perm = P.best_ligand_mapping("", model, ref)
+        if perm is None:
+            out[tc.name] = dict(repo=np.nan, mdl=np.nan, bisy=np.nan, lp=np.nan, ok=False); continue
+        try:
+            lp = float(P.lddt_lp(model, ref))
+        except Exception:
+            lp = float("nan")
+        out[tc.name] = dict(repo=lddt_reading(model, ref, perm, "repo"), mdl=lddt_reading(model, ref, perm, "mdl"),
+                            bisy=float(P.bisy_rmsd(model, ref, lig_perm=perm)), lp=lp, ok=True)
+    return out
