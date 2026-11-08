@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYP3A4 Post-mortem</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#129516;</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
+<style>
+/* Palette and type follow the campaign dashboard / pose inspector (dark, cyan accent), with a
+   light variant. Theme: follows the OS, or the toggle in the corner (sets data-theme). */
+:root{--bg:#f5f4ee;--panel:#ffffff;--panel2:#ecebe3;--ink:#1c1d26;--muted:#555a68;
+--cyan:#00758a;--pink:#c2185b;--green:#1b7f43;--yellow:#8a6400;--orange:#b85c00;--red:#c62828;
+--line:#c9c8bd;--vbg:#fbfbf7;--dot:#e4e3da;--onacc:#ffffff;
+--c-truth:#1b7f43;--c-sub:#b85c00;--c-orc:#00758a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b12;--panel:#171821;
+--panel2:#202233;--ink:#f7f1db;--muted:#b8b2a2;--cyan:#00e5ff;--pink:#ff3d81;--green:#50fa7b;
+--yellow:#ffe66d;--orange:#ff9f1c;--red:#ff5a5f;--line:#3f4256;--vbg:#0d0e16;--dot:#15161f;--onacc:#06121a;
+--c-truth:#50fa7b;--c-sub:#ff9f1c;--c-orc:#00e5ff}}
+:root[data-theme="dark"]{--bg:#0b0b12;--panel:#171821;
+--panel2:#202233;--ink:#f7f1db;--muted:#b8b2a2;--cyan:#00e5ff;--pink:#ff3d81;--green:#50fa7b;
+--yellow:#ffe66d;--orange:#ff9f1c;--red:#ff5a5f;--line:#3f4256;--vbg:#0d0e16;--dot:#15161f;--onacc:#06121a;
+--c-truth:#50fa7b;--c-sub:#ff9f1c;--c-orc:#00e5ff}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;
+  line-height:1.55;background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 0);
+  background-size:18px 18px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:26px 70px}
+.kicker{font-family:Consolas,monospace;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(22px,4vw,30px);margin:6px 0;text-transform:uppercase;letter-spacing:1px;text-wrap:balance}
+h2{font-size:16px;margin:36px 0 10px;font-family:Consolas,monospace;color:var(--cyan);letter-spacing:1px;text-transform:uppercase}
+h3{margin:0 0 6px;font-size:14px}
+p{color:var(--muted);max-width:80ch;margin:.5em 0}
+a{color:var(--cyan)}
+code{font-family:Consolas,monospace;font-size:.92em}
+.mono{font-family:Consolas,monospace}
+.themebtn{position:fixed;top:10px;right:10px;z-index:20}
+button,select,input[type=search]{font:12px/1 Consolas,monospace;color:var(--ink)}
+button.act,select,input[type=search]{appearance:none;border:1px solid var(--line);background:var(--panel2);
+  border-radius:6px;padding:8px 11px;cursor:pointer}
+select{padding-right:8px}
+input[type=search]{cursor:text;min-width:0}
+button.act:hover,select:hover{border-color:var(--cyan)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:8px 12px;
+  letter-spacing:1px;text-transform:uppercase}
+.seg button[aria-pressed="true"]{background:var(--cyan);color:var(--onacc)}
+.warn{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:6px;
+  padding:12px 16px;margin:14px 0;font-size:14px}
+.warn ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.warn li{margin:3px 0}.warn b{color:var(--ink)}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:200px;flex:1}
+.tile b{display:block;font-size:26px;font-family:Consolas,monospace;color:var(--cyan);line-height:1.15}
+.tile span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.tile em{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer}
+.toolbar input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px;margin:0}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:640px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--panel2);z-index:2;padding:0}
+thead th button{all:unset;display:block;box-sizing:border-box;width:100%;padding:8px 10px;cursor:pointer;
+  font:11px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+thead th button:hover{color:var(--ink)}
+thead th button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+thead th[aria-sort="ascending"] button::after{content:" \25B2"}
+thead th[aria-sort="descending"] button::after{content:" \25BC"}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel2)}
+tbody tr.sel{outline:2px solid var(--cyan);outline-offset:-2px}
+td.num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums;text-align:right}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+thead th:first-child{background:var(--panel2);z-index:3}
+.badge{font-family:Consolas,monospace;font-size:10.5px;padding:2px 7px;border-radius:10px;border:1px solid var(--line);
+  white-space:nowrap;display:inline-block}
+.b-ok{color:var(--green);border-color:var(--green)}.b-f1{color:var(--red);border-color:var(--red)}
+.b-f2{color:var(--orange);border-color:var(--orange)}.b-bd{color:var(--yellow);border-color:var(--yellow)}
+.b-un{color:var(--pink);border-color:var(--pink)}.b-n{color:var(--muted)}
+button.term{all:unset;cursor:help;border-bottom:1px dotted var(--cyan);color:inherit}
+button.term:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--cyan);border-radius:8px;max-width:min(560px,92vw);padding:16px 18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{color:var(--cyan);font-family:Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+dialog p{color:var(--ink);max-width:none}
+details.g{border-top:1px solid var(--line);padding:10px 0}
+details.g summary{cursor:pointer;font-weight:bold;font-size:13.5px;list-style:none}
+details.g summary::-webkit-details-marker{display:none}
+details.g summary::before{content:"[+] ";font-family:Consolas,monospace;color:var(--cyan)}
+details.g[open] summary::before{content:"[-] "}
+details.g .body{padding-top:6px;color:var(--muted);font-size:13.5px;max-width:84ch}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px;overflow-x:auto}
+canvas#map{display:block;width:100%;min-width:640px;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  padding:5px 8px;font:11.5px/1.4 Consolas,monospace;z-index:5;display:none;white-space:nowrap}
+.ramp{display:flex;align-items:center;gap:8px;font:11px Consolas,monospace;color:var(--muted);margin-top:6px}
+.ramp i{display:block;width:160px;height:10px;border-radius:3px;border:1px solid var(--line)}
+.insp-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.insp-head h3{font-size:18px;margin:0;font-family:Consolas,monospace}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.panels{grid-template-columns:1fr}}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pn header{padding:8px 12px;border-bottom:1px solid var(--line);font:11px/1.35 Consolas,monospace;letter-spacing:1px;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.chip{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.vp{position:relative;height:320px;background:var(--vbg);min-width:0}
+.vp.big{height:420px}
+.vp .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:var(--muted);font-size:13px;padding:16px}
+.nopose{height:320px;background:repeating-linear-gradient(135deg,var(--vbg),var(--vbg) 10px,var(--panel2) 10px,var(--panel2) 20px);
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--ink);font-size:13px}
+.nopose div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;max-width:260px}
+.big-score{font:26px/1.1 Consolas,monospace;margin:0}
+.pn .m{padding:10px 12px;font-size:12.5px}
+dl.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:6px 0;font:12px Consolas,monospace;font-variant-numeric:tabular-nums}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right}
+.dl{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.dl a{font:11.5px Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:6px 9px;text-decoration:none;color:var(--ink);background:var(--panel2)}
+.dl a:hover{border-color:var(--cyan)}
+.vtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0}
+.note{font-size:12.5px;color:var(--muted);margin:4px 0}
+.note b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:11.5px Consolas,monospace;color:var(--muted);margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.foot{margin-top:36px;font:11px Consolas,monospace;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ba-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:10px}
+@media(max-width:900px){.ba-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="act themebtn" id="themeBtn" aria-label="Colour theme">theme: auto</button>
+<div class="wrap">
+<span class="kicker">openadmet // structure track // post-mortem</span>
+<h1>CYP3A4: what we predicted vs what the cryo-EM shows</h1>
+<p>Twenty test ligands, released truth structures, our submitted poses, the best pose our own pool contained, and the
+public scores of the top final-board entry. Descriptive and post hoc (FINDING 056). Nothing here changes the
+shipped entry.</p>
+
+<div class="warn" id="limits" role="note">
+<b>Read these limits first.</b>
+<ul>
+<li><b>The board score is not reproduced exactly.</b> The portal reported <span class="mono" id="L_board"></span> for us, on 10 ligands. Our repo scorer on the same 10 gives <span class="mono" id="L_repo"></span>; a second reading that also counts model-only contacts gives <span class="mono" id="L_mdl"></span> and brackets the board but does not hit it. That second reading is a <b>candidate portal replica and is unconfirmed</b>. Every score below is shown under both; the repo scorer is primary.</li>
+<li><b>Only 10 of the 20 ligands are on the live board</b> (marked LIVE). The other 10 have released truth, so we score them, but they carry no portal score for our entry.</li>
+<li><b>The top-entry panel is scores only.</b> Other teams' poses are not public (the Space exposes per-compound scores, nothing else), so there is no structure to show or download for it. Its numbers are on the portal's scale, not directly comparable to our repo-scorer numbers.</li>
+<li><b>n = 20</b> (10 live). Standard errors are about 0.04 to 0.05, so most differences between ligands groups, selectors or engines are inside noise.</li>
+<li><b>F13 (conformational heterogeneity) was not tested.</b> No ensembles were generated, so the "several mutually exclusive conformations" in the preprint abstract are neither supported nor ruled out here.</li>
+<li>The oracle uses the truth to pick, so it is an upper bound on this pool, not a method. Binding class uses a post-hoc 3.1 A threshold. F4/F5 probes are leaky upper bounds, not methods.</li>
+</ul></div>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>Terms</h2>
+<p>Click any dotted term on the page, or open one here.</p>
+<div id="glossary"></div>
+
+<h2>Overview</h2>
+<div class="toolbar">
+ <input type="search" id="q" placeholder="filter ligand id" aria-label="Filter by ligand id" size="14">
+ <label>class <select id="fClass"><option value="">all</option><option>Type I</option><option>Type II</option></select></label>
+ <label>label <select id="fLabel"><option value="">all</option></select></label>
+ <label><input type="checkbox" id="fLive"> live board only</label>
+ <label><input type="checkbox" id="fZero"> prefilter pick would be zeroed</label>
+ <span class="note" id="rowcount"></span>
+</div>
+<div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+<p class="note">Click a column header to sort, a row to open that ligand below. "Label" is the F1-F14 failure mode (rules in the terms list), shown for the repo reading with the mdl reading beside it where they differ. Scores are LDDT-PLI, repo reading unless the header says mdl.</p>
+
+<h2>Residue-level error map</h2>
+<p>Per residue, our submitted protein against the truth, all 20 ligands (rows follow the table's current sort and filter). Highlighted band: F/G loop 205-220. Ticks: Arg212, Phe213, Phe215, Phe304, Ile369. Blank cells have no value (glycine has no side chain; unresolved residues).</p>
+<div class="toolbar">
+ <div class="seg" role="group" aria-label="Metric">
+  <button id="mSC" aria-pressed="true">side-chain RMSD</button>
+  <button id="mCA" aria-pressed="false">CA displacement</button>
+ </div>
+</div>
+<div class="mapwrap"><canvas id="map" role="img" aria-label="Heat map of per-residue error for 20 ligands"></canvas><div class="tip" id="tip"></div></div>
+<div class="ramp"><span>0 A</span><i id="rampbar"></i><span id="rampmax"></span><span style="margin-left:12px">hover a cell, click to open that ligand</span></div>
+<div class="tblwrap" style="margin-top:12px;max-height:none"><table id="regtbl"></table></div>
+<p class="note">Region means over all residues in the region and all 20 ligands. The F/G side-chain error is the largest of the regions; per-ligand pocket error does not track the shipped score (rho +0.14; FINDING 056 F9).</p>
+
+<h2 id="inspector">Ligand inspector</h2>
+<div class="insp-head">
+ <button class="act" id="prev" aria-label="Previous ligand">&larr; prev</button>
+ <select id="pick" aria-label="Choose ligand"></select>
+ <button class="act" id="next" aria-label="Next ligand">next &rarr;</button>
+ <h3 id="ihead"></h3>
+ <span id="ibadges"></span>
+</div>
+<div class="legend">
+ <span><i class="chip" style="background:var(--c-truth)"></i>truth (green)</span>
+ <span><i class="chip" style="background:var(--c-sub)"></i>our submitted pose (orange)</span>
+ <span><i class="chip" style="background:var(--c-orc)"></i>pool oracle (cyan)</span>
+ <span>heme: red sticks</span><span>grey cartoon: protein of that panel, yellow: F/G loop 205-220</span>
+</div>
+<div class="vtools">
+ <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ghost" checked style="accent-color:var(--cyan)"> show truth ligand as a translucent ghost in the other panels</label>
+ <div class="seg" role="group" aria-label="View"><button id="vTop" aria-pressed="false">top</button><button id="vSide" aria-pressed="true">side</button></div>
+ <span class="note">The three viewers are linked: rotate or zoom one and the others follow. All structures are in the same heme frame (Fe at origin, z along the distal normal), so they overlay without fitting.</span>
+</div>
+<div class="panels" id="panels"></div>
+<div class="diag" id="diag"></div>
+
+<h3 style="margin-top:22px">Regions we miss: before / after</h3>
+<p>Submitted vs truth for the F/G loop and the five residues that carry the largest pocket side-chain error across the set: Arg212, Phe213, Phe215 (F/G loop), Phe304 (I-helix), Ile369. Toggle between the two or overlay them.</p>
+<div class="ba-grid">
+ <div class="pn">
+  <header><span>before / after</span>
+   <div class="seg" role="group" aria-label="Which structure" style="margin-left:auto">
+    <button id="baT" aria-pressed="false">truth</button><button id="baS" aria-pressed="false">submitted</button><button id="baO" aria-pressed="true">overlay</button>
+   </div></header>
+  <div class="vp big" id="vp_ba"><div class="msg">loading</div></div>
+  <div class="m"><span class="note"><b style="color:var(--c-truth)">green</b> = truth, <b style="color:var(--c-sub)">orange</b> = submitted. Residue labels sit on CA. <button class="act" id="baFocusR">focus on residues</button> <button class="act" id="baFocusL">focus on ligand site</button></span></div>
+ </div>
+ <div class="card"><h3>Per-residue error for this ligand</h3><table id="restbl"></table>
+ <p class="note">CA displacement and side-chain RMSD (A) of our submitted protein against the truth, in the heme frame, with the mean over all 20 ligands. These residues are the known problem sites (FINDING 028) plus Phe213 and Ile369.</p></div>
+</div>
+
+<h2>Failure modes F1-F14</h2>
+<div id="fmodes"></div>
+
+<div class="foot">
+Source: <code>docs/FINDING_056_cyp3a4_postmortem.md</code>, pre-registration <code>docs/PREREG_postmortem_cyp3a4.md</code> (with Amendments 1 and 2),
+tables in <code>data/processed/postmortem/</code>. Truth: openadmet/cyp-challenge-train-test @ 5ab9dd9d (Apache-2.0).
+Viewer: 3Dmol.js 2.4.2 (the only network fetch). The viewers load a pocket-trimmed copy (all atoms within 10 A of ligand or heme, plus the F/G loop and the five key residues; backbone elsewhere); the download links give the full files.
+Generated by <code>scripts/viz/build_postmortem.py</code>.
+</div>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><form method="dialog"><button class="act" autofocus>close</button></form></dialog>
+
+<script>
+/*__DATA__*/
+</script>
+<script>
+"use strict";
+const D=window.PM, L=D.ligands, S=D.summary;
+const $=id=>document.getElementById(id);
+const f=(x,d=3)=>x==null?"—":Number(x).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const byId=Object.fromEntries(L.map(l=>[l.id,l]));
+
+/* ---------- terms ---------- */
+const TERMS={
+lddt:["LDDT-PLI","Protein-ligand-interface local distance difference test, 0 to 1, higher is better. It asks which ligand-to-pocket atom distances in the truth are preserved in the prediction (within 0.5, 1, 2 and 4 A) and averages the fraction kept. It needs no superposition, so a pose that is right in place but rotated is penalised and a pose with the right contacts is rewarded. We take the best over the truth's ligand copies. The portal's exact variant is not reproduced, so we show two readings: <b>repo</b> (our scorer, primary, matched the PXR board to 0.001) and <b>mdl</b> (also counts contacts that exist only in the model; a candidate replica of the portal, <b>unconfirmed</b>)."],
+reading:["Two readings","repo: the scorer in this repository; mdl: a variant that also counts model-only contacts. On the 10 live ligands the board says 0.4326, repo gives 0.4954, mdl 0.4405 (0.4191 with another environment definition). Neither hits the board; conclusions that differ between readings are marked reading-sensitive in FINDING 056."],
+bisy:["BiSyRMSD","Binding-site superposed, symmetry-corrected ligand RMSD in A, lower is better. The protein is superposed on the binding-site backbone, then the ligand RMSD is taken with symmetry-equivalent atom mappings allowed. Under 2 A is the usual success threshold. Values here come from our repo scorer, best truth copy; the portal's value may differ."],
+oracle:["Oracle","The best-scoring pose that passes PoseBusters among our 20 Boltz-2 pool poses for a ligand, chosen using the truth. It is the ceiling for any selector on this pool, not something a method could produce, and it is how we split lost score into generation (the pool had no good pose) and selection (it did, and we picked another)."],
+rank:["Oracle selector rank","Where the oracle pose sat when the shipped cross-engine selector ranked the PoseBusters-passing pool poses (1 = the selector's top choice). A good pose ranked 17th is a selection miss; a poor pool where even the oracle is poor is a generation miss."],
+admit:["Admission (FINDING 027)","Whether the truth ligand physically fits in the predicted protein: no truth-ligand atom closer than 2.2 A to the pose's protein or heme (iron excluded). The admission fraction is the share of pool poses whose protein admits it. Low values mean the predicted pocket excludes the true ligand, so no placement of the ligand could score well in that pose."],
+pb:["PB gate","PoseBusters. The organisers run 22 checks (bond lengths, ring planarity, minimum distance to protein and cofactors, and so on); one failed check forces that pose's LDDT-PLI to 0 on the portal. Our shipped poses all pass. 'Prefilter pick' is the pose our selector would have chosen before we added the gate; where that would have been zeroed it is flagged. The gate was worth +0.064 on average."],
+frame:["Heme frame","Each structure is rotated so the heme iron is at the origin, z is the distal normal and x points toward the propionates. Truth and predictions then overlay directly. Residue numbering equals the truth's numbering on all 20 files."],
+cls:["Binding class","From the truth structure. Type II: a ligand nitrogen within 3.1 A of the iron. Type I: otherwise. The 3.1 A cutoff is post hoc, because cryo-EM puts the coordinating nitrogen at 2.5 to 3.0 A where X-ray gives about 2.2 A. By this rule there are 10 of each and no peripheral ligands. The 'submitted' class is what our pose does."],
+rot:["Rotation / centroid error","Centroid error: distance between the centres of the submitted and truth ligands. Rotation error: rigid rotation needed to bring the submitted ligand onto the truth after centring. Across the 20 the median is 1.23 A and 70 degrees, i.e. the ligand is roughly in the right place but turned (rho of rotation error with score is -0.66)."],
+live:["Live board","The Space's per-compound plot covers only 10 of the 20 ligands for the live board our entry was scored on. The final-board entrants' per-compound scores (38 entries) are on all 20."],
+portal:["Portal scale","Scores read from the public Space for other entries. They come from the organisers' scorer, whose exact variant we do not reproduce, so do not compare them one-for-one with repo-reading numbers."],
+gen:["Generation vs selection","Lost score = 1 - shipped = (1 - oracle) + (oracle - shipped). The first term is generation: no pool pose was good enough. The second is selection. Averaged over the 20: 0.418 generation + 0.067 selection, so about 86% generation (repo reading)."]
+};
+function openTerm(k){const t=TERMS[k];if(!t)return;$("dlgT").textContent=t[0];$("dlgB").innerHTML=t[1];$("dlg").showModal();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-term]");if(b){e.preventDefault();openTerm(b.dataset.term);}});
+const T=(k,txt)=>`<button class="term" data-term="${k}" type="button">${txt}</button>`;
+$("glossary").innerHTML=Object.entries(TERMS).map(([k,t])=>`<details class="g" id="t_${k}"><summary>${t[0]}</summary><div class="body">${t[1]}</div></details>`).join("");
+
+const FMODES=[
+["F1","Generation miss","Whole pool poor (oracle &lt; 0.5). Dominant mode: about 86% of lost score. Mechanism: orientation, not location (median centroid error 1.23 A, rotation 70 degrees); the truth ligand fits the pose's own protein in only 30% of pool poses."],
+["F2","Selection miss","A good pose existed (oracle &ge; 0.6, oracle &minus; shipped &gt; 0.1, oracle rank &gt; 3). Small overall; selection beat the pool mean by +0.043 [+0.012, +0.075]. Clear misses: 2313300, 2395464, 2395503 (repo)."],
+["F3","Consensus miscalibration","Reference poses tight and wrong together on 2313397 and 2535519. Engine-mix differences are inside noise."],
+["F4","Missing scoring factor","None identified. Seven physics terms, signs fixed a priori; none ranks the truth above the shipped pose consistently. Leaky upper bound, hypothesis only."],
+["F5","Parameter change","No weight helps. Gains on the 20 are at most +0.004 to +0.007 and the same weights score at or below 0 on the 87 validation ligands: overfitting to 20."],
+["F6","Truth ambiguity","Copies are NCS-identical, but 2313300, 2313429 and 2395457 have two ligand sites per chain (for 2395457 the copy spread is 0.41), and 2395436 / 2395464 are uneven trimers. Cryo-EM resolution 2.5 to 3.6 A."],
+["F7","PoseBusters gate","Worth +0.064 on average (live-10 +0.105). 55 of 400 pool poses fail; the unfiltered pick would have been zeroed on 2313038, 2313429, 2395342."],
+["F8","Binding mode","Type II shipped 0.566 vs Type I 0.465; the deficit is generation (oracle 0.653 vs 0.512), not selection."],
+["F9","Protein-side error","F/G loop 205-220 is worst (CA 0.93 A, side chain 1.79 A). Largest pocket side-chain errors: Arg212, Ile369, Phe213, Phe304, Phe108, Phe241, Phe215."],
+["F10","Ligand input","Three SMILES gained stereochemistry after our submission (2395415, 2312554, 2312966); the co-folder does not reliably honour specified stereo. Effect not measured (no new generation)."],
+["F11","Priors","Not usable. Nearest public analogue has median Tanimoto 0.19; transferred neighbour poses beat the shipped pose on 0 of 14 CYP3A4 transfers."],
+["F12","Literature","One source read (abstract of the OpenADMET preprint); consistent with F/G-loop remodelling."],
+["F13","Conformational heterogeneity","<b>Not tested.</b> No ensembles generated; not credited."],
+["F14","Irreducible remainder","With all three engines' best poses the ceiling is 0.650 (repo); four ligands stay under 0.5. Other board entrants reached poses our pool lacked on 7 ligands by more than 0.10."]
+];
+$("fmodes").innerHTML=FMODES.map(m=>`<details class="g"><summary>${m[0]} &middot; ${m[1]}</summary><div class="body">${m[2]}</div></details>`).join("")+
+`<details class="g"><summary>Label rules used in the table</summary><div class="body">F1 generation: oracle &lt; 0.5. F2 selection: oracle &ge; 0.6, oracle &minus; shipped &gt; 0.1 and oracle rank &gt; 3. ok: shipped &ge; 0.6. Anything else: F1/F2 borderline. Rules were stated before the labels were read.</div></details>`;
+
+/* ---------- summary ---------- */
+$("L_board").textContent=`${S.board_live} ± ${S.board_live_se}`;
+$("L_repo").textContent=f(S.live_shipped_repo,4);
+$("L_mdl").textContent=f(S.live_shipped_mdl,4)+" (unconfirmed)";
+const genShare=(1-S.mean_oracle_repo)/(1-S.mean_shipped_repo);
+$("tiles").innerHTML=[
+ [f(S.mean_shipped_repo),"shipped, all 20 (repo)",`mdl reading ${f(S.mean_shipped_mdl)}`],
+ [f(S.live_shipped_repo),"shipped, 10 live (repo)",`mdl ${f(S.live_shipped_mdl)} &middot; board ${S.board_live} &plusmn; ${S.board_live_se}`],
+ [f(S.mean_oracle_repo),"pool oracle, all 20",`pool mean ${f(S.mean_pool_repo)}`],
+ [Math.round(genShare*100)+"%","of lost score is "+T("gen","generation"),"no pool pose was good enough; the rest is selection"],
+ [f(S.top_entry_mean20),"top final-board entry, 20 ligands",`${esc(S.top_entry)}, portal scale, scores only; on our 10 live ligands ${f(S.top_live_mean)}`]
+].map(t=>`<div class="tile"><span>${t[1]}</span><b>${t[0]}</b><em>${t[2]}</em></div>`).join("");
+
+/* ---------- table ---------- */
+const lblClass=l=>/^F1/.test(l)&&!/F2|border/.test(l)?"b-f1":/F2_sel/.test(l)?"b-f2":/border/.test(l)?"b-bd":l==="ok"?"b-ok":"b-n";
+const lblTxt=l=>l==null?"—":l.replace("F1_generation","F1 generation").replace("F2_selection","F2 selection").replace("F1/F2_borderline","F1/F2 borderline");
+const badge=l=>`<span class="badge ${lblClass(l)}">${lblTxt(l)}</span>`;
+const COLS=[
+ ["id","ligand",l=>`<a href="#${l.id}">${l.short}</a>`,"s",l=>l.short],
+ ["live","board",l=>l.live?"LIVE":"—","s",l=>l.live?1:0],
+ ["cls","class",l=>l.cls,"s"],
+ ["shipped_repo","shipped (repo)",l=>f(l.shipped_repo),"n"],
+ ["shipped_mdl","shipped (mdl)",l=>f(l.shipped_mdl),"n"],
+ ["oracle_repo","oracle (repo)",l=>f(l.oracle_repo),"n"],
+ ["oracle_rank_repo","oracle rank",l=>l.oracle_rank_repo==null?"—":l.oracle_rank_repo,"n"],
+ ["pool_repo","pool mean",l=>f(l.pool_repo),"n"],
+ ["board_top","top entry (portal)",l=>f(l.board_top,3),"n"],
+ ["bisy_sub","BiSyRMSD",l=>f(l.bisy_sub,2),"n"],
+ ["rot_err","rot. err (deg)",l=>f(l.rot_err,0),"n"],
+ ["cen_err","centroid err (A)",l=>f(l.cen_err,2),"n"],
+ ["pb_prefilter","prefilter PB",l=>l.pb_prefilter==="pass"?"pass":"would zero","s"],
+ ["label_repo","label (repo)",l=>badge(l.label_repo),"s"],
+ ["label_mdl","label (mdl)",l=>badge(l.label_mdl),"s"]
+];
+let sortKey="id",sortDir=1;
+function visible(){
+ const q=$("q").value.trim().toLowerCase(),c=$("fClass").value,lb=$("fLabel").value,lv=$("fLive").checked,z=$("fZero").checked;
+ let r=L.filter(l=>(!q||l.id.toLowerCase().includes(q))&&(!c||l.cls===c)&&(!lb||l.label_repo===lb||l.label_mdl===lb)&&(!lv||l.live)&&(!z||l.pb_prefilter!=="pass"));
+ const col=COLS.find(x=>x[0]===sortKey),val=col[4]||(l=>l[sortKey]);
+ r.sort((a,b)=>{const x=val(a),y=val(b);if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*sortDir;});
+ return r;
+}
+let cur=null;
+function drawTable(){
+ $("tbl").querySelector("thead").innerHTML="<tr>"+COLS.map(c=>`<th aria-sort="${c[0]===sortKey?(sortDir>0?"ascending":"descending"):"none"}"><button data-k="${c[0]}" type="button">${c[1]}</button></th>`).join("")+"</tr>";
+ const r=visible();
+ $("tbl").querySelector("tbody").innerHTML=r.map(l=>`<tr data-id="${l.id}" class="${l.id===cur?"sel":""}">`+COLS.map(c=>`<td class="${c[3]==="n"?"num":""}">${c[2](l)}</td>`).join("")+"</tr>").join("");
+ $("rowcount").textContent=`${r.length} of ${L.length} ligands`;
+ drawMap();
+}
+$("tbl").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-k]");
+ if(b){const k=b.dataset.k;if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=(k==="id"||k==="cls"||k==="live"||k.startsWith("label")||k==="pb_prefilter")?1:-1;}drawTable();return;}
+ if(e.target.closest("a"))return;
+ const tr=e.target.closest("tr[data-id]");if(tr)openLigand(tr.dataset.id,true);
+});
+const labels=[...new Set(L.flatMap(l=>[l.label_repo,l.label_mdl]))].sort();
+$("fLabel").innerHTML+=labels.map(x=>`<option value="${x}">${lblTxt(x)}</option>`).join("");
+["q","fClass","fLabel","fLive","fZero"].forEach(i=>$(i).addEventListener("input",drawTable));
+
+/* ---------- residue map ---------- */
+const R=D.resmap;let metric="sc";
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function ramp(t){ // sequential: pale -> amber -> deep red; opaque cells, readable on both themes
+ t=Math.max(0,Math.min(1,t));
+ const s=[[255,247,214],[253,200,100],[230,110,50],[150,30,60],[60,10,60]];
+ const p=t*(s.length-1),i=Math.min(s.length-2,Math.floor(p)),u=p-i;
+ return "rgb("+[0,1,2].map(k=>Math.round(s[i][k]+(s[i+1][k]-s[i][k])*u)).join(",")+")";
+}
+let mapGeom=null;
+function drawMap(){
+ const cv=$("map"),dpr=window.devicePixelRatio||1,W=Math.max(640,cv.parentElement.clientWidth-16);
+ const rows=visible().map(l=>R.ids.indexOf(l.id)),nr=rows.length,rowH=16,top=34,left=58,bot=26,prof=56;
+ const H=top+prof+8+nr*rowH+bot;
+ cv.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const n=R.rmax-R.rmin+1,cw=(W-left-6)/n,vmax=metric==="sc"?6:4,data=metric==="sc"?R.sc:R.ca;
+ const ink=css("--ink"),muted=css("--muted"),line=css("--line"),cyan=css("--cyan"),pink=css("--pink");
+ const x=r=>left+(r-R.rmin)*cw;
+ // F/G band
+ g.fillStyle=cyan;g.globalAlpha=.16;g.fillRect(x(D.fg[0]),top-6,(D.fg[1]-D.fg[0]+1)*cw,prof+8+nr*rowH+6);g.globalAlpha=1;
+ g.strokeStyle=cyan;g.lineWidth=1;g.strokeRect(x(D.fg[0])+.5,top-6,(D.fg[1]-D.fg[0]+1)*cw,prof+8+nr*rowH+6);
+ g.fillStyle=cyan;g.font="11px Consolas,monospace";g.fillText("F/G loop",x(D.fg[0])-4,12);
+ // key residue ticks
+ D.key_res.forEach(r=>{g.strokeStyle=pink;g.lineWidth=1.2;g.beginPath();g.moveTo(x(r)+cw/2,top-6);g.lineTo(x(r)+cw/2,top-1);g.stroke();
+  g.fillStyle=pink;g.font="10px Consolas,monospace";g.fillText(D.keyres[r].name.charAt(0)+D.keyres[r].name.slice(1).toLowerCase()+r,Math.min(x(r)-14,W-70),(r===213?24:r===215?32:12)); });
+ // mean profile
+ const mean=[];for(let i=0;i<n;i++){let s=0,c=0;rows.forEach(ri=>{const v=data[ri][i];if(v!=null){s+=v;c++;}});mean.push(c?s/c:null);}
+ g.fillStyle=muted;g.font="10px Consolas,monospace";g.fillText("mean",4,top+prof/2);g.fillText("A",4,top+prof/2+11);
+ g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(left,top+prof+.5);g.lineTo(W-6,top+prof+.5);g.stroke();
+ g.strokeStyle=ink;g.lineWidth=1.3;g.beginPath();let st=false;
+ mean.forEach((v,i)=>{if(v==null){st=false;return;}const px=left+(i+.5)*cw,py=top+prof-Math.min(1,v/vmax)*prof;if(!st){g.moveTo(px,py);st=true;}else g.lineTo(px,py);});g.stroke();
+ // cells
+ rows.forEach((ri,k)=>{const y=top+prof+8+k*rowH;
+  for(let i=0;i<n;i++){const v=data[ri][i];if(v==null){g.fillStyle=line;g.globalAlpha=.25;g.fillRect(left+i*cw,y,Math.max(cw,1),rowH-1);g.globalAlpha=1;continue;}
+   g.fillStyle=ramp(v/vmax);g.fillRect(left+i*cw,y,Math.max(cw+.4,1),rowH-1);}
+  g.fillStyle=(L[ri].id===cur)?cyan:ink;g.font=(L[ri].id===cur?"bold ":"")+"10.5px Consolas,monospace";g.fillText(L[ri].short+(L[ri].live?"*":""),2,y+rowH-4);});
+ // axis
+ g.fillStyle=muted;g.font="10px Consolas,monospace";
+ for(let r=Math.ceil(R.rmin/50)*50;r<=R.rmax;r+=50){g.fillText(r,x(r)-8,H-10);g.strokeStyle=line;g.beginPath();g.moveTo(x(r)+cw/2,H-bot+4);g.lineTo(x(r)+cw/2,H-bot+8);g.stroke();}
+ g.fillText("residue number    (* = live board)",left,H-1);
+ mapGeom={left,cw,top:top+prof+8,rowH,rows,n,W};
+ $("rampbar").style.background=`linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>ramp(t)).join(",")})`;
+ $("rampmax").textContent=vmax+" A or more";
+}
+$("map").addEventListener("mousemove",e=>{
+ if(!mapGeom)return;const rc=$("map").getBoundingClientRect(),px=(e.clientX-rc.left)*(mapGeom.W/rc.width),py=(e.clientY-rc.top)*(parseFloat($("map").style.height)/rc.height);
+ const i=Math.floor((px-mapGeom.left)/mapGeom.cw),k=Math.floor((py-mapGeom.top)/mapGeom.rowH),tip=$("tip");
+ if(i<0||i>=mapGeom.n||k<0||k>=mapGeom.rows.length){tip.style.display="none";return;}
+ const ri=mapGeom.rows[k],res=R.rmin+i,sc=R.sc[ri][i],ca=R.ca[ri][i];
+ tip.style.display="block";tip.style.left=Math.min(rc.width-190,e.clientX-rc.left+12)+"px";tip.style.top=(e.clientY-rc.top+14)+"px";
+ tip.innerHTML=`${L[ri].id} &middot; ${R.names[i]||""}${res}<br>CA ${f(ca,2)} A &middot; side chain ${f(sc,2)} A`;
+});
+$("map").addEventListener("mouseleave",()=>$("tip").style.display="none");
+$("map").addEventListener("click",e=>{if(!mapGeom)return;const rc=$("map").getBoundingClientRect(),py=(e.clientY-rc.top)*(parseFloat($("map").style.height)/rc.height),k=Math.floor((py-mapGeom.top)/mapGeom.rowH);
+ if(k>=0&&k<mapGeom.rows.length)openLigand(L[mapGeom.rows[k]].id,true);});
+function setMetric(m){metric=m;$("mSC").setAttribute("aria-pressed",m==="sc");$("mCA").setAttribute("aria-pressed",m==="ca");drawMap();}
+$("mSC").onclick=()=>setMetric("sc");$("mCA").onclick=()=>setMetric("ca");
+$("regtbl").innerHTML="<thead><tr><th>region</th><th>CA displacement (A)</th><th>side-chain RMSD (A)</th></tr></thead><tbody>"+
+ Object.entries(D.regions).map(([k,v])=>`<tr><td>${k}</td><td class="num">${f(v[0],2)}</td><td class="num">${f(v[1],2)}</td></tr>`).join("")+"</tbody>";
+
+/* ---------- inspector ---------- */
+const CO={truth:"greenCarbon",submitted:"orangeCarbon",oracle:"cyanCarbon"};
+const KEYS=D.key_res,FG=D.fg;
+let views=[],baView=null,viewMode="side";
+function themeBg(){return css("--vbg")||"#0d0e16";}
+const struct={};
+function loadStruct(id){
+ if(window.PM_STRUCT&&PM_STRUCT[id])return Promise.resolve(PM_STRUCT[id]);
+ if(struct[id])return struct[id];
+ return struct[id]=new Promise((res,rej)=>{const s=document.createElement("script");s.src="data/"+id+".js";
+  s.onload=()=>PM_STRUCT[id]?res(PM_STRUCT[id]):rej(new Error("empty"));s.onerror=()=>{delete struct[id];rej(new Error("could not load data/"+id+".js"));};document.head.appendChild(s);});
+}
+function styleModel(v,mi,kind,hl){
+ v.setStyle({model:mi},{});
+ v.setStyle({model:mi,hetflag:false},{cartoon:{color:css("--muted"),opacity:.55}});
+ v.addStyle({model:mi,hetflag:false,resi:FG[0]+"-"+FG[1]},{cartoon:{color:"#e6b800",opacity:.95}});
+ v.addStyle({model:mi,hetflag:false,byres:true,within:{distance:4.5,sel:{model:mi,resn:"LIG"}}},{stick:{colorscheme:"whiteCarbon",radius:.07}});
+ v.addStyle({model:mi,resn:"HEM"},{stick:{colorscheme:"redCarbon",radius:.12}});
+ v.addStyle({model:mi,resn:"LIG"},{stick:{colorscheme:CO[kind],radius:.22}});
+ if(hl)v.addStyle({model:mi,hetflag:false,resi:KEYS},{stick:{colorscheme:CO[kind],radius:.16}});
+}
+function destroyViews(){views.forEach(v=>{try{v.clear();}catch(e){}});views=[];baView=null;
+ ["vp_truth","vp_submitted","vp_oracle","vp_ba"].forEach(i=>{const el=$(i);if(el){el.innerHTML="";}});}
+function setCam(v){v.zoomTo({model:0,resn:"HEM"});v.zoom(.62);if(viewMode==="side")v.rotate(-75,"x");}
+function fmtPB(x){return x==="pass"?"pass":x==null||x==="nan"?"not checked":x;}
+function buildPanels(l,st){
+ const oraSwitch=st.oracle_mdl?`<div class="note">Under the mdl reading the oracle is a different pose. <label><input type="checkbox" id="orcMdl" style="accent-color:var(--cyan)"> show the mdl-reading oracle</label></div>`:"";
+ const lbl=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+ const dlA=(k,t)=>l.files[k]?`<a href="${l.files[k]}" download>${t}</a>`:"";
+ $("panels").innerHTML=`
+ <div class="pn"><header><i class="chip" style="background:var(--c-truth)"></i>1 &middot; ground truth (cryo-EM)</header>
+  <div class="vp" id="vp_truth"></div>
+  <div class="m"><p class="big-score" style="color:var(--c-truth)">reference</p>
+   <dl class="kv">${lbl(T("cls","class")+" (truth)",l.cls)}${lbl("Fe to nearest ligand atom",f(l.truth_fe,2)+" A")}${lbl("resolution",l.resolution?f(l.resolution,1)+" A":"no header")}${lbl("ligand copies in file",l.n_copies+" ("+l.chains+")")}${lbl("mean ligand B",f(l.lig_B,1))}</dl>
+   <div class="note">Primary chain shown. Copies are NCS-identical in the trimers.</div></div>
+  <div class="dl">${dlA("truth","truth.pdb")}</div></div>
+ <div class="pn"><header><i class="chip" style="background:var(--c-sub)"></i>2 &middot; our submitted pose</header>
+  <div class="vp" id="vp_submitted"></div>
+  <div class="m"><p class="big-score" style="color:var(--c-sub)">${f(l.shipped_repo)}</p>
+   <dl class="kv">${lbl(T("lddt","LDDT-PLI")+" repo (primary)",f(l.shipped_repo))}${lbl("LDDT-PLI mdl <span class='badge b-un'>unconfirmed</span>",f(l.shipped_mdl))}${lbl(T("bisy","BiSyRMSD"),f(l.bisy_sub,2)+" A")}${lbl(T("pb","PB status"),"pass")}${lbl("submitted class",l.sub_cls)}${lbl("Fe to nearest ligand atom",f(l.sub_fe,2)+" A")}${lbl(T("rot","rotation / centroid err"),f(l.rot_err,0)+"° / "+f(l.cen_err,2)+" A")}</dl></div>
+  <div class="dl">${dlA("submitted","submitted.pdb")}</div></div>
+ <div class="pn"><header><i class="chip" style="background:var(--c-orc)"></i>3 &middot; pool oracle (best our pool had)</header>
+  <div class="vp" id="vp_oracle"></div>
+  <div class="m"><p class="big-score" style="color:var(--c-orc)" id="orcBig">${f(l.oracle_repo)}</p>
+   <dl class="kv">${lbl(T("lddt","LDDT-PLI")+" repo (primary)",f(l.oracle_repo))}${lbl("LDDT-PLI mdl <span class='badge b-un'>unconfirmed</span>",f(l.oracle_mdl))}${lbl(T("bisy","BiSyRMSD"),f(l.bisy_oracle,2)+" A")}${lbl(T("pb","PB status"),"pass (PB-passing pool)")}${lbl(T("rank","selector rank of this pose"),(l.oracle_rank_repo==null?"—":l.oracle_rank_repo)+" (repo) / "+(l.oracle_rank_mdl==null?"—":l.oracle_rank_mdl)+" (mdl)")}${lbl("centroid err",f(l.cen_err_oracle,2)+" A")}${lbl("pose",esc(l.oracle_pose_repo.replace(l.id+"__","")))}</dl>${oraSwitch}</div>
+  <div class="dl">${dlA("oracle","oracle.pdb")}${dlA("oracle_mdl","oracle_mdl.pdb")}${dlA("best_protenix","best Protenix")}${dlA("best_protenix_v2","best Protenix-v2")}</div></div>
+ <div class="pn"><header><i class="chip" style="background:var(--muted)"></i>4 &middot; top final-board entry: scores only</header>
+  <div class="nopose"><div><b>No structure.</b> Other teams' poses are not public; the Space publishes per-compound scores only. Nothing is drawn or guessed.</div></div>
+  <div class="m"><p class="big-score">${f(l.board_top,3)}</p>
+   <dl class="kv">${lbl("entry (best 20-ligand mean)",esc(S.top_entry))}${lbl(T("lddt","LDDT-PLI")+", "+T("portal","portal scale"),f(l.board_top,4))}${lbl("their rank on this ligand","#"+l.board_rank_top+" of "+l.board_n)}${lbl("best of "+l.board_n+" entries",f(l.board_best,3)+" ("+esc(l.board_best_who)+")")}${lbl("median entry",f(l.board_median,3))}${lbl("our shipped, repo / mdl",f(l.shipped_repo,3)+" / "+f(l.shipped_mdl,3))}${lbl("our "+T("live","live-board")+" status",l.live?"scored on the board":"not on the live board")}</dl>
+   <div class="note">Scores on the portal's scale; ours are on the repo and mdl readings, which differ from it. Compare direction, not decimals.</div></div>
+  <div class="dl"><span class="note">no download: no public structure</span></div></div>`;
+}
+function buildViewers(l,st){
+ if(typeof $3Dmol==="undefined"){["vp_truth","vp_submitted","vp_oracle","vp_ba"].forEach(i=>$(i)&&($(i).innerHTML='<div class="msg">3Dmol.js could not be loaded (needs a network connection to jsdelivr). Scores and downloads still work.</div>'));return;}
+ const ghost=$("ghost").checked;
+ const mk=(div,pdb,kind)=>{
+  const v=$3Dmol.createViewer($(div),{backgroundColor:themeBg(),antialias:true});
+  v.addModel(pdb,"pdb");styleModel(v,0,kind,false);
+  if(ghost&&kind!=="truth"){v.addModel(st.truth_lig,"pdb");v.setStyle({model:1},{stick:{colorscheme:"greenCarbon",radius:.2,opacity:.4}});}
+  setCam(v);v.render();return v;};
+ const vt=mk("vp_truth",st.truth,"truth"),vs=mk("vp_submitted",st.submitted,"submitted"),vo=mk("vp_oracle",st.oracle,"oracle");
+ views=[vt,vs,vo];
+ try{vs.linkViewer(vt);vo.linkViewer(vt);vt.linkViewer(vs);vt.linkViewer(vo);}catch(e){}
+ const orc=$("orcMdl");
+ if(orc)orc.onchange=()=>{vo.removeAllModels();vo.addModel(orc.checked?st.oracle_mdl:st.oracle,"pdb");styleModel(vo,0,"oracle",false);
+  if($("ghost").checked){vo.addModel(st.truth_lig,"pdb");vo.setStyle({model:1},{stick:{colorscheme:"greenCarbon",radius:.2,opacity:.4}});}
+  setCam(vo);vo.render();
+  $("orcBig").textContent=f(orc.checked?l.oracle_mdl:l.oracle_repo);};
+ // before / after
+ baView=$3Dmol.createViewer($("vp_ba"),{backgroundColor:themeBg(),antialias:true});
+ baView.addModel(st.submitted,"pdb");baView.addModel(st.truth,"pdb");
+ baMode=baMode||"overlay";renderBA(true);
+}
+let baMode="overlay";
+function renderBA(first){
+ const v=baView;if(!v)return;v.removeAllLabels();
+ const show={truth:baMode!=="submitted",submitted:baMode!=="truth"};
+ v.setStyle({},{});
+ if(show.submitted)styleModel(v,0,"submitted",true);
+ if(show.truth){styleModel(v,1,"truth",true);}
+ const sel={hetflag:false,atom:"CA",resi:KEYS};
+ v.addResLabels({...sel,model:show.truth?1:0},{fontSize:10,backgroundOpacity:.5,fontColor:"white",backgroundColor:"black",showBackground:true});
+ if(first)focusBA("res");
+ ["T","S","O"].forEach(k=>$("ba"+k).setAttribute("aria-pressed",(k==="T"&&baMode==="truth")||(k==="S"&&baMode==="submitted")||(k==="O"&&baMode==="overlay")));
+ v.render();
+}
+function focusBA(w){const v=baView;if(!v)return;
+ if(w==="res"){v.zoomTo({hetflag:false,resi:KEYS});v.zoom(.9);}else{v.zoomTo({resn:["LIG","HEM"]});v.zoom(.8);}v.render();}
+$("baT").onclick=()=>{baMode="truth";renderBA();};$("baS").onclick=()=>{baMode="submitted";renderBA();};$("baO").onclick=()=>{baMode="overlay";renderBA();};
+$("baFocusR").onclick=()=>focusBA("res");$("baFocusL").onclick=()=>focusBA("lig");
+
+function resTable(l){
+ $("restbl").innerHTML="<thead><tr><th>residue</th><th>CA disp.</th><th>side chain</th><th>mean CA / SC (20)</th></tr></thead><tbody>"+
+ KEYS.map(r=>{const k=D.keyres[r],p=k.per[l.id]||[null,null];const nm=k.name.charAt(0)+k.name.slice(1).toLowerCase()+r;
+  return `<tr><td>${nm}${r>=FG[0]&&r<=FG[1]?" <span class='badge b-n'>F/G</span>":""}</td><td class="num">${f(p[0],2)}</td><td class="num">${f(p[1],2)}</td><td class="num">${f(k.mean_ca,2)} / ${f(k.mean_sc,2)}</td></tr>`;}).join("")+"</tbody>";
+}
+const F6={"OCNT-2313300":"Two ligand sites per chain, 9.5 A apart; only the one 3.0 A from the iron is the pocket ligand (the other is 5.6 A away).",
+"OCNT-2313429":"Two ligand residues in the chain (8.3 A and 4.8 A from the iron); one altloc.",
+"OCNT-2395457":"Two ligand residues in the chain (3.0 A and 6.3 A from the iron). Best-copy score 0.606 vs about 0.2 for the other: which copy the portal uses matters here.",
+"OCNT-2395436":"Uneven trimer: ligand in chain A only, which is shorter (464 residues) than its empty siblings.",
+"OCNT-2395464":"Uneven trimer: ligand in chain A only, which is shorter (462 residues) than its empty siblings."};
+function diag(l){
+ const gen=1-l.oracle_repo,sel=l.oracle_repo-l.shipped_repo;
+ const items=[];
+ items.push(`<div class="card"><h3>Where the score was lost (repo reading)</h3>
+  <dl class="kv"><dt>1 &minus; shipped</dt><dd>${f(1-l.shipped_repo)}</dd><dt>${T("gen","generation")}: 1 &minus; oracle</dt><dd>${f(gen)}</dd><dt>selection: oracle &minus; shipped</dt><dd>${f(sel)}</dd><dt>pool mean (PB-passing)</dt><dd>${f(l.pool_repo)}</dd></dl>
+  <div class="note">Label: ${badge(l.label_repo)} (repo) ${badge(l.label_mdl)} (mdl)${l.label_repo!==l.label_mdl?' <span class="badge b-un">reading-sensitive</span>':""}</div></div>`);
+ items.push(`<div class="card"><h3>Why the pool failed or did not</h3>
+  <dl class="kv"><dt>${T("admit","admission")}: pool poses whose protein fits the truth ligand</dt><dd>${l.admit==null?"—":Math.round(l.admit*100)+"%"}</dd><dt>truth ${T("cls","class")} / our pose</dt><dd>${l.cls} / ${l.sub_cls}</dd><dt>best Protenix / Protenix-v2 (repo)</dt><dd>${f(l.px_repo,2)} / ${f(l.pv2_repo,2)}</dd></dl>
+  <div class="note">Median across the 20: the truth ligand fits the pose's protein in about 30% of pool poses.</div></div>`);
+ items.push(`<div class="card"><h3>${T("pb","PoseBusters")}</h3>
+  <p class="note" style="margin:0">Shipped pose: <b>pass</b>. Pool: ${l.n_pb_fail} of 20 poses fail.</p>
+  <p class="note">${l.pb_prefilter==="pass"?"The selector's prefilter pick also passed.":`<b>Without the gate the selector's pick would have failed (${esc(l.pb_prefilter_checks||"unspecified check")}) and scored 0 on the portal.</b>`}</p></div>`);
+ const notes=[];
+ if(F6[l.id])notes.push("<b>F6:</b> "+F6[l.id]);
+ if(l.stereo_changed)notes.push(`<b>F10:</b> this SMILES gained stereochemistry after we submitted (we modelled it without). Our shipped pose ${l.sub_stereo_ok?"matches":"does not match"} the final SMILES; ${Math.round((l.pool_stereo||0)*100)}% of the pool does.`);
+ if(l.live===false)notes.push("Not on the live board: the truth is released, but we have no portal score for this ligand.");
+ if(notes.length)items.push(`<div class="card"><h3>Caveats for this ligand</h3>${notes.map(n=>`<p class="note">${n}</p>`).join("")}</div>`);
+ $("diag").innerHTML=items.join("");
+}
+let loadToken=0;
+function openLigand(id,scroll){
+ const l=byId[id];if(!l)return;cur=id;
+ history.replaceState(null,"","#"+id);
+ $("pick").value=id;
+ $("ihead").textContent="OCNT-"+l.short;
+ $("ibadges").innerHTML=`<span class="badge ${l.live?"b-ok":"b-n"}">${l.live?"LIVE board":"not on live board"}</span> <span class="badge b-n">${l.cls}</span> ${badge(l.label_repo)}`;
+ destroyViews();buildPanels(l,{});diag(l);resTable(l);
+ ["vp_truth","vp_submitted","vp_oracle","vp_ba"].forEach(i=>$(i).innerHTML='<div class="msg">loading structure</div>');
+ const tok=++loadToken;
+ loadStruct(id).then(st=>{if(tok!==loadToken)return;
+  buildPanels(l,st);diag(l);
+  try{buildViewers(l,st);}catch(e){console.error(e);["vp_truth","vp_submitted","vp_oracle","vp_ba"].forEach(i=>$(i)&&($(i).innerHTML='<div class="msg">viewer error: '+esc(e.message)+'</div>'));}
+  $("panels").dataset.ready=id;
+ }).catch(e=>{["vp_truth","vp_submitted","vp_oracle","vp_ba"].forEach(i=>$(i).innerHTML='<div class="msg">'+esc(e.message)+'</div>');});
+ drawTable();
+ if(scroll)$("inspector").scrollIntoView({behavior:"smooth"});
+}
+$("pick").innerHTML=L.map(l=>`<option value="${l.id}">${l.id}${l.live?"  (live)":""}</option>`).join("");
+$("pick").onchange=()=>openLigand($("pick").value);
+$("prev").onclick=()=>openLigand(L[(L.findIndex(l=>l.id===cur)+L.length-1)%L.length].id);
+$("next").onclick=()=>openLigand(L[(L.findIndex(l=>l.id===cur)+1)%L.length].id);
+function setViewMode(m){viewMode=m;$("vTop").setAttribute("aria-pressed",m==="top");$("vSide").setAttribute("aria-pressed",m==="side");if(cur)openLigand(cur);}
+$("vTop").onclick=()=>setViewMode("top");$("vSide").onclick=()=>setViewMode("side");
+$("ghost").onchange=()=>cur&&openLigand(cur);
+
+/* ---------- theme ---------- */
+let themePref="auto";try{themePref=localStorage.getItem("pm-theme")||"auto";}catch(e){}
+function applyTheme(){const r=document.documentElement;if(themePref==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",themePref);$("themeBtn").textContent="theme: "+themePref;}
+$("themeBtn").onclick=()=>{themePref={auto:"light",light:"dark",dark:"auto"}[themePref];try{localStorage.setItem("pm-theme",themePref);}catch(e){}applyTheme();themeChanged();};
+function themeChanged(){drawMap();if(cur)openLigand(cur);}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(themePref==="auto")themeChanged();});
+applyTheme();
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawMap,150);});
+
+drawTable();
+const h=location.hash.slice(1);
+openLigand(byId[h]?h:L[0].id);
+</script>
+</body>
+</html>
