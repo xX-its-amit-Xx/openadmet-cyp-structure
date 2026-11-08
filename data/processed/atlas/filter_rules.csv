@@ -1,0 +1,25 @@
+setting,derive,test,rule,n_truth,truth_rejected,FRR,pass_1pct,n_pool,pool_rejected,wrong_rej_share,right_rej_share,precision,wrong3_rej_share,wrong_base_rate
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C1,20,0,0.0,True,400,18,0.0773,0.0,1.0,0.1915,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C2,20,2,0.1,False,400,15,0.0429,0.0299,0.6667,0.0106,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C3,20,1,0.05,False,400,1,0.0043,0.0,1.0,0.0,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C4,20,0,0.0,True,400,0,0.0,0.0,,0.0,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C5,20,5,0.25,False,400,55,0.2361,0.0,1.0,0.5851,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C6a,20,6,0.3,False,400,4,0.0172,0.0,1.0,0.0213,0.5825
+"cross: derive PXR, test CYP3A4",PXR,CYP3A4,C6b,20,1,0.05,False,400,4,0.0172,0.0,1.0,0.0213,0.5825
+"cross: derive CYP3A4, test PXR",CYP3A4,PXR,C1,184,13,0.0707,False,1942,137,0.094,0.0451,0.6934,0.0986,0.5206
+"cross: derive CYP3A4, test PXR",CYP3A4,PXR,C2,184,0,0.0,True,1942,0,0.0,0.0,,0.0,0.5206
+"cross: derive CYP3A4, test PXR",CYP3A4,PXR,C3,184,46,0.25,False,1942,405,0.1246,0.2997,0.3111,0.1697,0.5206
+"cross: derive CYP3A4, test PXR",CYP3A4,PXR,C4,184,18,0.0978,False,1942,183,0.1177,0.0687,0.6503,0.1376,0.5206
+"cross: derive CYP3A4, test PXR",CYP3A4,PXR,C5,184,18,0.0978,False,0,0,,,,,
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C1,20,0,0.0,True,400,18,0.0773,0.0,1.0,0.1915,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C2,20,0,0.0,True,400,1,0.0,0.006,0.0,0.0,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C3,20,0,0.0,True,400,45,0.0172,0.2455,0.0889,0.0213,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C4,20,0,0.0,True,400,6,0.0258,0.0,1.0,0.0426,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C5,20,5,0.25,False,400,55,0.2361,0.0,1.0,0.5851,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C6a,20,6,0.3,False,400,4,0.0172,0.0,1.0,0.0213,0.5825
+own-challenge (bounds from all its truths; NOT held out),CYP3A4,CYP3A4,C6b,20,1,0.05,False,400,4,0.0172,0.0,1.0,0.0213,0.5825
+own-challenge (bounds from all its truths; NOT held out),PXR,PXR,C1,184,13,0.0707,False,1942,137,0.094,0.0451,0.6934,0.0986,0.5206
+own-challenge (bounds from all its truths; NOT held out),PXR,PXR,C2,184,0,0.0,True,1942,5,0.003,0.0021,0.6,0.0023,0.5206
+own-challenge (bounds from all its truths; NOT held out),PXR,PXR,C3,184,0,0.0,True,1942,22,0.0158,0.0064,0.7273,0.0298,0.5206
+own-challenge (bounds from all its truths; NOT held out),PXR,PXR,C4,184,0,0.0,True,1942,32,0.0277,0.0043,0.875,0.0436,0.5206
+own-challenge (bounds from all its truths; NOT held out),PXR,PXR,C5,184,18,0.0978,False,0,0,,,,,
