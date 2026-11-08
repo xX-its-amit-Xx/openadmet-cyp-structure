@@ -1,6 +1,6 @@
 # PROPOSAL - experimental dynamics data that structure predictors lack, for flexible and promiscuous pockets (CYP3A4, PXR)
 
-Written 2026-11-07. Workstream W8 of `PREREG_postmortem_cyp3a4.md`, plus the literature half of W2. Audience: experimental collaborators. This is a proposal, not a result: nothing here was pre-registered and no new compute was run. The CYP3A4 post-mortem table (FINDING 056) does not exist yet, so ligand choices below use the 87-ligand validation hard cases (`data/processed/binding_mode_per_ligand_cyp3a4.csv`, FINDINGS 024/027/028/033) and the PXR autopsy (FINDING 045, `data/processed/pxr_post/final_vs_oracle.csv`). They should be re-ranked when FINDING 056 lands.
+Written 2026-11-07. Workstream W8 of `PREREG_postmortem_cyp3a4.md`, plus the literature half of W2. Audience: experimental collaborators. This is a proposal, not a result: nothing here was pre-registered and no new compute was run. Revised 2026-11-08 after FINDING 056 (`docs/FINDING_056_cyp3a4_postmortem.md`, `data/processed/postmortem/per_ligand.csv`): the CYP3A4 ligand panels are now the actual failure ligands among the 20 released test truths (section 5), identified by OCNT id because the files carry no names. PXR ligands come from the PXR autopsy (FINDING 045, `data/processed/pxr_post/final_vs_oracle.csv`).
 
 Conventions. **[S#]** is a source I opened and read this session (list at the end, with what I could and could not see). **(inference)** marks my reasoning, not a literature claim. **(repo)** marks our own data. Claims I could not verify from an opened source were dropped; the dropped list is at the end.
 
@@ -50,51 +50,75 @@ None of the following gives an atomic structure. They give functional or occupan
 
 Honest bottom line: organoid and in vivo data can prioritise which PXR ligands matter and give activity labels for models; they cannot tell us what the pocket does.
 
-## 5. Ranked shortlist ("biggest bang for the buck")
+## 5. Failure ligands from the 20 released cryo-EM truths (FINDING 056)
 
-Ranking is by information per unit of collaborator effort given what already exists, and by whether the readout can be converted into a model-training label. Cost tiers (inference): T1 = weeks and standard core-facility work, T2 = months and specialist method development, T3 = a full structural campaign.
+The test ligands are blinded OCNT ids; the released files give no names, and I did not look them up, so they are identified by id only. All numbers are from `data/processed/postmortem/per_ligand.csv` and FINDING 056 (repo reading unless stated; the portal metric is not exactly reproduced, so FINDING 056's READING-SENSITIVE caveats carry over). Resolution of the truths is 2.5 to 3.6 A (repo). Loss budget: about 86% of the lost score is generation (no good pose in the pool), 14% selection; shipped poses are wrong by orientation (median 70 deg rotation, 1.23 A centroid) (repo).
 
-### P1. Ligand-titration cryo-EM of CYP3A4 with state classification (T3, but extends an existing pipeline [S1])
-- **Protein:** the truncated CYP3A4 trimer construct from [S1].
-- **Ligands from our failure data** (repo: lowest pool-oracle LDDT-PLI, 87-ligand validation set): 5AW (4K9U), 1RD (4K9T), J9K (4D78), NJ0 (7UFB), T0K (7UFD), all oracle 0.22 to 0.34 and all Type II iron coordinators; ritonavir-like in SMILES (inference). Add A1BNX (9MS1, oracle 0.32), and Type I contrasts MWY (6OOA), TCI (9PLJ), A1CIW (9PLK), because the blind set is 45% non-coordinating (repo). Control: ketoconazole (2V0M, in [S3]) where an X-ray reference exists.
-- **Conditions:** each ligand at two concentrations (around Kd and 10x), because the midazolam HDX shows a second site appearing only at 60 uM, not 6 uM [S4]. Deposit raw particle stacks, not only maps.
-- **Readout:** per ligand, the population of F/G-loop states and ligand pose classes from 3D classification and multi-conformer modelling [S13], including copies in the trimer.
-- **Use:** (a) a ground truth that is **multi-label** (state populations), so a model is scored on covering the states instead of one pose; (b) a held-out set of F/G conformations for BioEmu 2 and MD coverage checks (W5); (c) test of whether our "wrong rotation in a right pocket" diagnosis (FINDING 024) is really a missing F/G state.
-- **Falsified if:** for the hard ligands the maps show one F/G state indistinguishable from the X-ray entries and one pose class, which would put the failure back on the models, not on missing conformational data.
+| failure mode (FINDING 056) | ligands (OCNT-) | what the experiment must resolve |
+|---|---|---|
+| **Generation miss; the truth ligand is not admitted by the model's own pocket** (fraction of pool poses admitting it at 2.2 A or more: 0.0 to 0.2) | 2312554 (Type II, 0.0), 2313038 (II, 0.0), 2313429 (I, 0.0), 2315379 (I, 0.0), 2395645 (I, 0.0), 2395789 (II, 0.0), 2312966 (I, 0.1), 2395328 (I, 0.15), 2395503 (II, 0.15), 2395342 (I, 0.2) | The pocket geometry the ligand actually selects: side-chain states at Arg212 (largest pocket side-chain error, 2.7 A), Ile369 (2.0), Phe213 (1.8), Phe304 (1.6), Phe215 (1.1), plus Phe108 and Phe241. F/G-loop side chains are 1.79 A off against 0.93 A for the CA (repo). Needs per-ligand density at side-chain level, and whether those residues sit in one state or several. |
+| **Generation miss even with all three engines** (union oracle below 0.5) | 2313429, 2395342, 2395460, 2535519 | The same, plus whether a second ligand site or a different binding mode is present (2313429 has two LIG residues, 8.3 and 4.8 A from Fe, and an altloc; repo). |
+| **Fe-N: truth 2.5 to 3.0 A vs predicted 2.1 to 2.2 A** (Type II by the post-hoc 3.1 A rule; 6 of 10 would be Type I by the strict 2.6 A rule) | 2312554 (2.78), 2313038 (2.82), 2313300 (3.01), 2395415 (2.85), 2395457 (2.99), 2395789 (2.75); borderline 2395464, 2395503, 2535519 (2.3 to 2.5) | Whether the long Fe-N is real (a partly bound, water-bridged or mixed-spin population) or a refinement and resolution effect. At 2.5 to 3.6 A resolution a 0.5 A distance is not independently determined (inference). A map-independent control is the heme spin-state response to ligand, which published CYP3A4 work already uses as a binding readout (Ks 14 uM, Hill 1.9 for midazolam) [S4]. |
+| **Type I / non-coordinating** (10 of 20 by truth; shipped 0.465 vs 0.566 for Type II; oracle 0.512 vs 0.653) | 2312966, 2313397, 2313429, 2315379, 2395328, 2395342, 2395460, 2395645, 2395712, 2535422 | Where the ligand sits without an iron anchor, and in how many places: the deficit is in generation, not selection. Needs orientation populations per ligand, i.e. ensemble data, not one pose. |
+| **Selection miss with a good pose in the pool** | 2313300 (0.245 shipped vs 0.627 available, rank 17), 2395464, 2395503 | Not a data problem for the experiment. Two of the three also have a long or borderline Fe-N or a multi-site truth, so label ambiguity may contribute. |
+| **More than one LIG in the file** | 2313300 (sites 9.5 A apart), 2313429, 2395457 (3.0 vs 6.3 A from Fe; scores 0.606 vs about 0.2 by copy) | Which site is occupied at which ligand concentration. The midazolam HDX shows a second-site signature only at 60 uM, not 6 uM [S4]; two ketoconazoles bind in the crystal [S3]. |
+| **Stereo-input issues** (SMILES changed after submission, 2026-10-24) | 2312966 (25% of pool matches final chirality), 2395415 (85%), 2312554 (95%); plus 2313038, where the shipped pose does not match its stereo (60% of pool) | Not a dynamics question. A 2.5 to 3.6 A map does not establish chirality either, and the truth chirality of 2312966 is unverified in FINDING 056. The fix is in ligand input, outside these experiments. |
 
-### P2. Differential HDX-MS across the ligand panel, two membrane mimetics (T1)
-- **Protein:** truncated CYP3A4 as in the crystals and cryo-EM, in POPC nanodiscs and in a soluble (lipid-free) form, without reductase [S4-S6].
-- **Ligands:** the P1 panel plus midazolam and ketoconazole as anchors to the published data.
-- **Conditions:** follow the community recommendations: at least three independent reactions per time point, labelling from about 10 s to hours, report coverage and back-exchange [S16]; ligand concentrations at 1x and 10x Kd; explicitly cover helix G'/G, where [S6] had gaps.
-- **Readout:** peptide-level uptake per ligand, with F/G, F', B-C and I-helix as the pre-declared regions.
-- **Use:** a per-ligand scalar "F/G mobility change" and a ligand-by-region matrix, to (a) test whether ligands our models orient wrongly are exactly those that perturb F/G (a concrete test of the induced-fit-demand idea that FINDING 029 could not test without data), (b) check that MD/BioEmu 2 ensembles move in the same regions, (c) supply a weak label for training pocket-gating features.
-- **Falsified if:** F/G uptake changes do not separate hard from easy ligands (no association with the per-ligand pool oracle) or do not reproduce between the two mimetics.
-- **Limit:** peptide resolution, no pose, and "no change" only means none within the window [S16].
+## 6. Ranked shortlist ("biggest bang for the buck")
 
-### P3. PXR LBD: HDX plus multi-conformer, multi-copy crystallography for the worst drug-like ligands (T2)
-- **Protein:** hPXR LBD as used in the challenge crystals (P2(1)2(1)2(1), dimer; repo).
-- **Ligands (repo, hardest by pool oracle):** x02746-1 (DL65, 328 Da, oracle 0.24), x03406-1 (DL26, 304 Da, 0.26), x03117-1 (DL43, 386 Da, 0.34); fragments x01334-1, x01287-1 (oracle 0.14 and 0.20); plus the 17 second-site ligands (more than 6 A from the main pocket) and the 17 with no crystal H-bond (final 0.448 vs 0.58 with one or more; repo FINDING 045).
-- **Conditions:** HDX on the LBD with and without each ligand and with/without a coactivator or corepressor peptide, as in [S10]; crystallography at several temperatures on the same crystal form, modelled with a multi-conformer tool, per chain, following [S15] and [S13]. Resolution is the open risk: the PXR entries I opened are about 2.7 A [S9], below the 1.8-2.0 A where alternative-conformer detection is reliable [S13].
-- **Readout:** (a) per-chain ligand poses and alternates, quantifying the chain-A/B disagreement (21 of 132 ligands, repo) as signal or crystal-packing noise; (b) HDX protection across the 172-211 insert and AF-2 for ligands the models flip.
-- **Use:** converts the "truth is ambiguous" bound in FINDING 045 into a measured one; labelled data for rotation-ambiguous (no H-bond) ligands.
-- **Falsified if:** the A/B differences collapse to one pose at higher resolution or temperature, or HDX shows no ligand-specific differences in the insert.
+Ranking is by information per unit of collaborator effort, given what exists, and by whether the readout turns into a training or validation label. Cost tiers (inference): T0 = reanalysis of data already collected, T1 = weeks and standard core work, T2 = months and specialist development, T3 = a full structural campaign.
 
-### P4. DEER (and optionally methyl-NMR) across the F/G roof of CYP3A4 in nanodiscs (T2)
-- **Protein:** cysteine-depleted truncated CYP3A4 [S7], with *new* spin-label pairs spanning the F-F' loop and F/G to a rigid reference, in nanodiscs, not CHAPS.
-- **Ligands:** midazolam, ketoconazole, ritonavir (to reproduce [S7]) plus two or three of the P1 hard ligands.
-- **Readout:** distance distributions (populations, not single distances). [S7] saw midazolam widen the G region without one dominant state; the new pairs would test whether the F/G roof, where our models fail, is the heterogeneous part.
-- **Use:** population weights to calibrate ensemble generators; distances can be passed as contact-type restraints to models that accept them (see section 6).
-- **Falsified if:** distributions with and without the hard ligands are indistinguishable in nanodiscs, or are unstable in simulation as one DEER peak was in [S7].
-- NMR note: the CYP106A2 study shows the approach resolves multiple states in a P450, but assignment covered about 70% of residues and was the bottleneck [S8]; for CYP3A4 I would treat NMR as optional.
+**What changed from the first version, and why.** (a) The test truths are themselves cryo-EM maps of the ligands that beat us, so the cheapest first step is no longer a new campaign but reanalysis of those maps (new P1 step A). (b) The error sits at side-chain level (F/G side chains 1.79 A vs CA 0.93 A, repo), the part HDX and DEER do not resolve, so DEER drops to last. (c) The Fe-N 2.5 to 3.0 vs 2.1 to 2.2 A discrepancy is a label-quality question that only a map-independent measurement can address, so a spectral-titration arm is added (P3). (d) Half the test set is Type I and its deficit is in generation; per-ligand state populations remain the label that matters, which keeps cryo-EM state classification first. (e) PXR proposals are unchanged: nothing in FINDING 056 touches PXR.
 
-### P5. Functional triage layer for PXR (T1): reporter and organoid readouts
-- **Protein/system:** PXR/CYP3A4-promoter reporter cells, and hiPSC-derived intestinal organoids with rifampicin as the control inducer [S18].
-- **Ligands:** the P3 set, plus W299A and wild-type paired comparisons for any antagonist-like hit [S11].
-- **Readout:** agonist vs antagonist activity and potency, expression and midazolam hydroxylation.
-- **Use:** low-cost labels that flag ligands where AF-2 state, not pocket pose, is the question; decide which of P3's ligands justify crystallography.
-- **Falsified if:** reporter activity shows no relation to the HDX AF-2 protection or the pose classes found in P3. Say plainly: this gives function, not structure.
+### P1. Reanalyse the 20 released cryo-EM data sets for ligand and loop heterogeneity, then extend with a titration series (T0, then T3; builds on [S1])
+- **Step A (T0):** if the raw particle stacks behind the 20 released maps are available (unknown: neither the dataset card nor FINDING 056 says), classify them for alternative F/G-loop and Arg212/Phe213/Phe215/Phe304/Ile369 states and alternative ligand poses, starting with the ten non-admitting ligands (table, row 1) and the four that stay below 0.5 with all engines. Multi-conformer modelling of the qFit type is a poor fit at 2.5 to 3.6 A (reliable detection needs about 1.8 to 2.0 A or better; cryo-EM use is "exploratory") [S13], so use 3D classification and map differences first (inference).
+- **Step B (T3):** a ligand series on the truncated trimer construct [S1], each ligand at about Kd and 10x Kd [S4], raw stacks deposited.
+- **Ligands:** the rows above, with 2395436 (Type II, Fe-N 2.03 A, shipped 0.905) as a control where the pipeline already works.
+- **Readout:** per ligand, populations of loop and side-chain states and pose classes; second-site occupancy for 2313300, 2313429, 2395457.
+- **Use:** multi-label ground truth for model scoring; held-out F/G conformations for BioEmu 2 and MD coverage checks (F13/W5, which FINDING 056 left untested); a test of FINDING 024's "right pocket, wrong turn" against FINDING 056's "the pocket does not admit the ligand".
+- **Falsified if:** reclassification finds one loop and side-chain state and one pose class per ligand, putting the failure on the model side, not the data side.
 
-## 6. What newer models do differently beyond training data (W2 reading notes)
+### P2. Differential HDX-MS over the failure ligands, two membrane mimetics, with a concentration series (T1)
+- **Protein:** truncated CYP3A4 in POPC nanodiscs and lipid-free, no reductase [S4-S6].
+- **Ligands:** non-admitting Type I and Type II failures (for example 2313429, 2395342, 2395460, 2395645, 2312554) against 2395436 as a working-pipeline control (2313038 is a non-admitting Type II, so it counts as a failure, not a control), plus midazolam and ketoconazole as anchors to the published data.
+- **Conditions:** at least three independent reactions per time point, labelling from roughly 10 s to hours, report coverage and back-exchange [S16]; 1x and 10x Kd, because second-site effects appeared only at 60 uM [S4]; cover helix G'/G, where [S6] had gaps.
+- **Readout and use:** a ligand-by-region uptake matrix and a per-ligand F/G mobility scalar; test whether ligands the pool cannot orient perturb F/G more than those it can; check that MD and BioEmu 2 ensembles move in the same regions.
+- **Falsified if:** F/G uptake does not separate the failure ligands from 2395436, or does not reproduce across mimetics.
+- **Limit:** peptide level, no pose or rotamer; "no difference" means none within the window [S16].
+
+### P3. Map-independent coordination and occupancy check for the Type II ligands (T1; new)
+- **System:** purified CYP3A4 (soluble or nanodisc) titrated with the six long-Fe-N Type II ligands (2312554, 2313038, 2313300, 2395415, 2395457, 2395789) and two short-Fe-N controls (2395436, 2395464).
+- **Readout:** heme spin-state spectral titration (Ks, Hill coefficient), the method [S4] used for midazolam, fitting one versus two sites. It gives no distance; it says whether the ligand-iron interaction is the full Type II interaction that 2.1 to 2.2 A models assume (inference).
+- **Use:** decides whether the cryo-EM Fe-N offset is a label property (then an iron term should be calibrated per modality, FINDING 056 hypothesis 3) or real chemistry (then 2.1 to 2.2 A models are over-coordinated).
+- **Falsified if:** the six long-Fe-N ligands titrate indistinguishably from the controls, which points to the offset being map resolution.
+- **Limit:** says nothing about the rest of the pose.
+
+### P4. PXR LBD: HDX plus multi-copy, multi-temperature crystallography for the worst drug-like ligands (T2; unchanged)
+- **Protein:** hPXR LBD, P2(1)2(1)2(1) dimer as in the challenge crystals (repo).
+- **Ligands (repo, FINDING 045):** x02746-1 (DL65, oracle 0.24), x03406-1 (DL26, 0.26), x03117-1 (DL43, 0.34); fragments x01334-1, x01287-1; the 17 second-site ligands and 17 with no crystal H-bond (final 0.448 vs 0.58).
+- **Conditions:** HDX with and without ligand and coactivator or corepressor peptide as in [S10]; crystallography at several temperatures on one crystal form, modelled per chain with a multi-conformer tool [S15, S13]. Resolution is the open risk: the PXR entries I opened are about 2.7 A [S9].
+- **Readout and use:** per-chain alternates (21 of 132 ligands have chain A and B copies more than 2 A apart, repo) as signal or packing noise; HDX protection across the 172-211 insert and AF-2.
+- **Falsified if:** A/B differences collapse at higher resolution or temperature, or HDX shows no ligand-specific change in the insert.
+- Reporter-cell and organoid readouts (PXR/CYP3A4-promoter reporters; hiPSC intestinal organoids with rifampicin as control [S18]) are used only as a cheap activity triage to choose which of these ligands justify crystallography. They give function, not structure (section 4).
+
+### P5. DEER across the CYP3A4 F/G roof in nanodiscs (T2; demoted)
+- **Protein:** cysteine-depleted truncated CYP3A4 [S7] with new pairs spanning F-F' and F/G to a rigid reference, in nanodiscs.
+- **Ligands:** midazolam, ketoconazole, ritonavir (to reproduce [S7]) plus two or three failure ligands.
+- **Why demoted:** distance distributions report backbone-scale heterogeneity, while FINDING 056 locates the error in side chains. It can still weight states found in P1, and [S7] found midazolam widened the G region without a dominant state.
+- **Falsified if:** distributions with and without the failure ligands are indistinguishable in nanodiscs.
+- NMR stays optional: the CYP106A2 study resolved multiple states but assigned only about 70% of residues [S8].
+
+## 7. What these experiments cannot fix (tied to FINDING 056 F14)
+
+FINDING 056 leaves a remainder that more data do not touch:
+- **Label limits.** The truths are 2.5 to 3.6 A cryo-EM. The Fe-N offset (mean gap 0.49 A, model minus truth), ligand chirality, and which copy or site the portal scores (2395457 scores 0.606 on one copy and about 0.2 on the other) are properties of the label and the scoring, not of the biology. P3 can say whether the offset is real; nothing here can make a 3 A map define a 0.5 A distance or a chiral centre.
+- **Stereo and input errors.** Four ligands have chirality mismatches between SMILES and shipped pose (F10). That is a pipeline fix; no dynamics experiment addresses it.
+- **Weak within-ligand ranking.** Selection beat the pool mean by +0.043, but rank skill is weak (mean rho +0.176; oracle median rank 10.5 against chance 10; repo). Richer ensembles help only if a model can rank them, and no experiment here supplies that.
+- **Other teams reached poses our pool lacked** on 7 ligands (up to +0.22 over our oracle; repo). The proposed labels can measure that generation gap but not close it.
+- **Four ligands stay under 0.5 with all three engines** (2313429, 2395342, 2395460, 2535519). If P1 finds a single state and a single pose for them, the missing piece is model-side.
+- **Scale.** n = 20 (10 on the live board), SE about 0.04 to 0.05. Even perfect data for these ligands would not make small selector or weight differences resolvable without a larger held-out set.
+
+## 8. What newer models do differently beyond training data (W2 reading notes)
 
 **Mol-1** (code Apache-2.0 at github.com/molence/Mol-1; technical report `assets/report.pdf`, read as extracted text) [S20, S21]:
 - 577M parameters; diffusion structure generation plus a confidence head conditioned on trunk single and pair representations.
@@ -110,15 +134,15 @@ Ranking is by information per unit of collaborator effort given what already exi
 - Stated limits: outputs are hypotheses, frequencies are not calibrated Boltzmann probabilities, quality falls with shallow MSAs [S23, S24].
 - Unknown: training objective, differences from BioEmu 1, ligand handling beyond "supplied ligands are supported", and any paper (none linked). Our own result: equilibrium mode was worse than baseline on CYP3A4 (M1 -0.084), while the propagation repair raised Protenix PoseBusters pass rate from 48% to 97% (repo FINAL_REPORT).
 
-What this means for the proposals: both models are *structurally able* to take a few restraints (Mol-1 constraints, BioEmu 2 contact conditioning), so P2 to P4 should return **residue contacts, region flags and state populations** in a form those interfaces accept. Whether such restraints help is untested here; the closest repo result is that peripheral-contact restraints are closed only in selector form (FINDING 045 addendum).
+What this means for the proposals: both models are *structurally able* to take a few restraints (Mol-1 constraints, BioEmu 2 contact conditioning), so P1, P2 and P5 should return **residue contacts, region flags and state populations** in a form those interfaces accept. Whether such restraints help is untested here; the closest repo result is that peripheral-contact restraints are closed only in selector form (FINDING 045 addendum).
 
-## 7. Sequencing
+## 9. Sequencing
 
-1. P2 (HDX) and P5 (reporter) can start now with standard facilities and decide whether F/G or AF-2 mobility separates hard from easy ligands.
-2. P1 uses the existing cryo-EM pipeline and gives the labels that matter most; its ligand list can be shortened to the five ritonavir-like hard ligands plus controls.
-3. P3 and P4 are only worth running if P1 or P2 show a ligand-specific F/G or insert signal.
+1. P1 step A (reanalysis, if raw data are public), P2 (HDX) and P3 (spin-state titration) can start now with standard facilities and decide whether loop mobility or the iron offset separates failure ligands from controls.
+2. P1 step B extends the pipeline that produced the truths; its list can be cut to the ten non-admitting ligands plus controls.
+3. P4 and P5 are only worth running if P1 or P2 show a ligand-specific loop or insert signal.
 
-## 8. Sources (verified = opened and read this session)
+## 10. Sources (verified = opened and read this session)
 
 - **S1** Orta AK, Schafer J-H, Correy GJ, ... Walters WP, Fraser JS. Structural Plasticity and Ligand Promiscuity of CYP3A4 Revealed by Cryo-EM. bioRxiv 2026. DOI 10.64898/2026.09.01.748687 (via https://sciety.org/articles/activity/10.64898/2026.09.01.748687; abstract only).
 - **S2** Williams PA, Cosme J, Vinkovic DM, ... Jhoti H. Crystal structures of human cytochrome P450 3A4 bound to metyrapone and progesterone. Science 305:683, 2004. DOI 10.1126/science.1099736 (RCSB 1W0G page https://rcsb.org/structure/1W0G read for citation, resolution and missing residues; the finding about the peripheral site and little protein change comes from a search-result summary of the abstract, not from the paper text).
