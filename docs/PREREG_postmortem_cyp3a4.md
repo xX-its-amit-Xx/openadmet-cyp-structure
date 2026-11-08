@@ -65,3 +65,51 @@ Origin: the user pointed out that we hold adjacent data from analogous challenge
 - Rejected explanations: zeroed poses (no subset reproduces mean and SE), heme atoms in the environment, truth hydrogens in the environment, other-trimer-chain neighbours, copy-choice conventions.
 - **Reporting rule from here:** every table and verdict reports BOTH readings. Repo scorer = primary (continuity with FINDING 045); add-model-contacts = portal-replica candidate, labelled unconfirmed. Any conclusion that differs between them is flagged. F1-F14 are run on all 20 ligands and separately on the 10 live ligands. Multi-copy / uneven-trimer truths are handled explicitly per ligand. The three post-submission SMILES stereo changes (OCNT-2395415, 2312554, 2312966; HF commit d7eb3c97, 2026-10-24) are reported under F10.
 - Our alias 450nm is not among the 38 final-board entrants; nothing is concluded about our board status beyond what the files show.
+
+
+---
+## Amendment 3 (2026-11-08, committed BEFORE any W9 atlas or filter number is computed): scope, fixed descriptor list, hardness labels, filter constraints, headroom rules
+**Scope of "adjacent challenges".** The user named: CYP3A4 (this track), PXR, Zika, and "Sepiq" (another ANTIBODY challenge), plus antibody-antigen data in general. Truth exists now only for CYP3A4 (20) and PXR (184). For Zika and Sepiq/antibody data I use ONLY (a) what is public (HF datasets/Spaces, papers, public structure resources) or (b) files already on disk that a sibling session itself released. I do NOT touch sibling sessions' jobs, scratch, queue entries or credentials (the `zk-prot` / `mol1-setup (zika project)` jobs belong to another session). If a challenge's truth is not public, that is recorded and I stop for it. Nothing is run on antibody data in this round; only a descriptive section naming verified public benchmarks and whether a loop/interface-class descriptor could be tested (a follow-up prereg is required before running anything).
+
+**Resources.** CPU/local only, single process, resumable per unit, no writes to C: (TEMP/TMP on D:), total new output < 500 MB, CPU kept under ~60%.
+
+### A. Failure atlas (descriptors and labels fixed now)
+*Predicted protein.* CYP3A4: the shipped (submitted) pose's protein vs the primary truth chain (as in `residue_error_map.csv`). PXR: the final entry (prot_rescue8) pose's protein vs GT chain A (else B), sequence-aligned numbering, same robust CA-core superposition (iterated, 70th-percentile trim). Ligands whose predicted protein cannot be recovered are excluded and counted.
+
+*Residue unit:* residues of the truth structure within 12 A (any heavy atom) of the truth ligand. **Hard residue = side-chain RMSD (symmetry-swap aware, CB excluded) >= 2.0 A after the core fit.** Gly/Ala (no scorable side chain) are excluded.
+
+*Residue descriptors (each must be computable in both challenges, or it is dropped from the cross-challenge model):*
+- R1 distance to truth ligand (A).
+- R2 region type from truth CA geometry: helix if mean d(CA i,i+3) over i-1..i+1 is in [4.6,5.6] A; strand if mean d(CA i,i+2) >= 6.0 A; else loop (one-hot).
+- R3 gating-loop flag = loop AND R1 <= 6 A.
+- R4 truth B-factor (mean over residue atoms), z-scored within structure.
+- R5 truth minimum atom occupancy < 1 flag.
+- R6 template availability = fraction of public same-protein structures released BEFORE the challenge announcement (CYP3A4 2026-09-08; PXR date taken from the challenge page and stated in the finding) in which the residue's CA is resolved (sequence-aligned to the truth chain).
+- R7 conservation = 1 - normalised Shannon entropy of the MSA column (>= 100 sequences; CYP3A4 `data/reference/cyp3a4.a3m`; PXR only if an MSA already exists on disk or is cheaply public; otherwise R7 is reported "not available for PXR" and dropped from the cross-challenge model).
+- R8 residue type class (hydrophobic / aromatic / polar / charged / small), one-hot.
+
+*Ligand unit and hardness.* **Hard ligand = shipped-entry LDDT-PLI < 0.5** (same definition in both challenges; CYP3A4 repo reading primary and mdl reading reported; PXR prot_rescue8 from `submission_scores.csv`). Secondary label: pool oracle < 0.5 (pool depths differ: 20 Boltz poses per ligand for CYP3A4, about 13 single-pose models for PXR; labelled, not pooled).
+
+*Ligand descriptors:* heavy atoms, rotatable bonds, TPSA, clogP, ring count, Fsp3, formal charge, stereocentres, number of truth polar protein contacts (N/O pairs <= 3.5 A), truth buried fraction (ligand heavy atoms with >= 1 protein heavy atom within 4.5 A), mean pocket template coverage (R6 over pocket residues), mean pocket B z, pocket loop fraction, ligand truth B z, max Tanimoto (Morgan r2, 2048 bits) to ligands of public same-protein structures released before the announcement. Challenge-specific class (CYP3A4 Type I/II; PXR population fragment/drug-like) is reported descriptively only, not used cross-challenge.
+
+*Model and claim rule.* L2 logistic regression (C = 0.1, features standardised with TRAIN statistics, class_weight balanced, nothing tuned). Leave-one-challenge-out both ways (train PXR -> test CYP3A4, train CYP3A4 -> test PXR), at residue level and at ligand level. AUC with a 2,000-replicate bootstrap over structures/ligands, and a 2,000-draw label-permutation p. **A shared pattern is claimed only if AUC >= 0.65 on the held-out challenge in BOTH directions** (the CYP3A4-held-out direction has n = 20 ligands; its CI is reported and a non-significant AUC is not rescued). Otherwise the finding states there is none. Within-challenge grouped 5-fold CV (grouped by structure) is reported as a ceiling check. Single-descriptor AUCs are reported descriptively, with sign fixed by the training challenge.
+
+### B. Elimination filter (constraints fixed now)
+A pose is rejected if it violates any rule:
+- **C1** min distance between ligand heavy atoms and the protein (plus non-Fe heme atoms for CYP3A4) in its own structure >= 2.2 A.
+- **C2** buried fraction >= lower bound.
+- **C3** protein heavy atoms within 4.5 A of the ligand, per ligand heavy atom (contact density), within [lo, hi].
+- **C4** total contact count within [lo, hi].
+- **C5** PoseBusters checks that need no reference ligand.
+- **C6** iron geometry (CYP3A4 only): if the nearest ligand atom to Fe is within 3.2 A it must be a donor (N/O/S) at 1.8-2.6 A (C6a, X-ray window set from the public crystal distribution, not from the 20) or 1.8-3.1 A (C6b, cryo-EM-aware), with S(Cys442)-Fe-donor angle >= 150 deg.
+
+Bounds [lo, hi] for C2-C4 are the min/max over the DERIVATION challenge's truths, no widening. Cross-challenge use = derive on one, test on the other (PXR -> CYP3A4 and CYP3A4 -> PXR); leave-one-out bounds within each challenge are also reported. C1 is fixed a priori.
+
+Metrics: **false-reject rate on truths (must be <= 1%)** per rule and combined, per challenge; share of WRONG pool poses rejected (wrong = LDDT-PLI < 0.5, repo reading primary; < 0.3 secondary) in the CYP3A4 pool (400 Boltz-2 poses) and the PXR pool (13 models; boltz1 and decaf excluded as in FINDING 045), and precision (fraction of rejected that are wrong). A rule that fails the 1% bar is reported as failed and is not combined into the "safe" filter.
+
+**Pre-filter test:** drop rejected poses and recompute (i) the pool oracle (best surviving) and (ii) selection: CYP3A4 = shipped selector scores as on disk; PXR = surviving pose with smallest `rmsd_to_medoid` from `manifest.csv` (pool-wide medoid distance; an approximation, labelled). Ligands with zero survivors keep the unfiltered pool (and are counted). Gain is compared with the PB-only filter and with 4,000 random same-size pose deletions (null).
+
+*Caveats stated in advance:* CYP3A4 truths are cryo-EM at 2.5-3.6 A, PXR are X-ray; ligand size and pocket differ, so cross-challenge min/max bounds may fail the 1% bar for reasons of target rather than physics; n = 20 limits every CYP3A4-held-out statement; truth-derived descriptors make this an atlas (post hoc), not a deployable predictor.
+
+### C. Antibody-antigen section
+Descriptive only: name verified public benchmarks (with source checks), state whether a loop/interface-class failure descriptor (CDR-H3 length/loop class, template availability by sequence identity before a cutoff, interface B-factor) could be tested on them, and what a follow-up prereg would need. No structure is downloaded or scored.
