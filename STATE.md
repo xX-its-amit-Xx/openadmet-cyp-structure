@@ -33,7 +33,7 @@
 2. Push the ~10 local commits (after secret scan)?
 3. Check the portal: is alias `450nm` on the final board (not among the 38 entrants we saw)?
 4. Fine-tuning learning curve (BioEmu 2 / Boltz-2 on PXR/CYP3A4): needs prereg, Modal CLI + budget check, explicit go. Est. $40-110, or public Explorer partitions.
-5. Mol-1 87-ligand extension (~17 GPU-h A100): needs prereg + fair-use slot; Molence licence answer (contact@molence.com) before any submission use.
+5. Mol-1 87-ligand extension (~17 GPU-h A100): needs prereg + fair-use slot; Licence: Amit said 2026-11-12 it is fine (no more chasing).
 6. Which sibling outputs (Zika, Sepiq, antibody) may the atlas read?
 7. OneDrive offload of the repo: copy is safe, move waits on Amit.
 

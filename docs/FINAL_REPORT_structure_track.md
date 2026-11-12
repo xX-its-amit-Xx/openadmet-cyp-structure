@@ -161,7 +161,7 @@ Post-hoc, with the rules fixed in `PREREG_postmortem_cyp3a4.md` (3 amendments) b
 ## 10. Reproducibility and licensing
 
 - All code is open in this repo; no secrets are committed (history was rewritten once after an early credential leak; a validated scanner runs before every push).
-- Engines: Boltz-2 (MIT), Protenix, OpenDDE, BioEmu 2 and Mol-1 (code Apache-2.0; **weights licence unstated** - internal evaluation only, no submission use). AF3 was not used (weights provenance).
+- Engines: Boltz-2 (MIT), Protenix, OpenDDE, BioEmu 2 and Mol-1 (code Apache-2.0; **weights licence unstated in the repo**; Amit judged the licence situation acceptable on 2026-11-12, so no further licence chase, but the Mol-1 extension is still not run). AF3 was not used (weights provenance).
 - Cheapest way to reproduce the shipped entry: `docs/DROP_DAY_PLAYBOOK.md` (sequence and commands), `docs/RUNBOOK_explorer_boltz.md` (venue), `cypstruct.xengine.select()` (selector).
 
 ## 11. Open items
