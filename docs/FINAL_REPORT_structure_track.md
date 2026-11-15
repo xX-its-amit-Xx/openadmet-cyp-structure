@@ -6,6 +6,26 @@ Status date: 2026-11-12. Final scoring was 2026-11-03. Only 10 of the 20 test co
 
 ---
 
+## 0. The plain-English version (start here if you are not a specialist)
+
+**The problem.** Drugs work by fitting into a pocket on a protein, a bit like a key in a lock. CYP3A4 is the liver enzyme that breaks down about half of all medicines, so knowing exactly how a drug sits inside it matters. The challenge: given only the drug's chemical structure, predict a 3D picture of the drug inside CYP3A4. The organisers then compared our pictures with real ones from electron-microscope experiments and scored how close we were (0 = wrong, 1 = perfect).
+
+**The tools.** Modern AI "co-folding" programs (Boltz-2, Protenix and others) draw the protein and drug together. They are good at the protein and at *where* the drug goes, but for CYP3A4 they often draw the drug **turned the wrong way round**. The real pocket is flexible and changes shape to hold each drug; the AI builds a stiff pocket that has no room for the real pose.
+
+**What we submitted.** (1) Ask the AI for 20 guesses per drug. (2) Ask a second, independently built AI for its own guesses. (3) Pick the first AI's guess that the second AI's guesses most agree with, on the idea that when two unrelated programs agree, that pose is more likely right. (4) Throw out any guess that breaks basic chemistry rules (atoms overlapping, impossible bonds), because the scoring system gives such a guess zero. (5) Tell the AI the drug-bearing iron atom is bonded to the protein (it is, in real life), which fixes a geometry error.
+
+**How we scored.** About 0.43 out of 1, 23rd of 59 teams. Our pick-the-best-guess step worked. The weakness is that our 20 guesses often did not contain a good pose, and no clever picking can choose something that is not on the table.
+
+**What we tried beyond that.** Roughly 60 other ideas, from sensible (better scoring rules, more guesses, more chemistry physics) to wild (injecting 1.78 million artificial poses, simulating the protein moving, adding a second copy of the drug, new AI models, DNA/RNA-style foundation models). Almost all failed. We recorded every failure with the reason, because knowing what does not work is useful to the next team. Sections 4 and 5 list them all, with how much each helped or hurt.
+
+**What we learned.** The core difficulty is that CYP3A4's pocket moves and the AI models treat it as rigid. Fixing that probably needs new experimental data on how the pocket moves (section 8), not another scoring trick.
+
+**How to read the numbers.** Every table row cites a short code like F027 (a numbered write-up in `docs/`) or P: (a plan we wrote *before* looking at results, so we could not cheat). "Noise floor" means: a random guess often looks slightly good by luck, so a gain smaller than about +0.02 means nothing. A glossary of jargon is at the bottom.
+
+**What is pending.** Only half of the true structures are public so far, so our full "what went wrong, drug by drug" comparison is partly done and will be completed when the rest are released (section 9).
+
+---
+
 ## 1. TL;DR
 
 - **Shipped one entry**: `submissions/03_drop_pbfilter.zip` (alias `450nm`). Board score **LDDT-PLI 0.4326 +- 0.0488, rank 23 of 59** (rank 3 of 19 on day one; the score never changed, the field grew; one SE is ~0.045, so neighbouring ranks are mostly ties).
@@ -170,3 +190,29 @@ Post-hoc, with the rules fixed in `PREREG_postmortem_cyp3a4.md` (3 amendments) b
 2. Boltz binder-design arm (P2) not started; low prior after P1.
 3. P450-universe fine-tune (`PREREG_finetune_p450_admission.md`) needs Modal/Explorer budget and an explicit go.
 4. Confirm on the portal whether alias `450nm` is counted on the final board.
+
+---
+
+## Glossary (plain English)
+
+| Term | Meaning |
+|---|---|
+| CYP3A4 | A liver enzyme that processes roughly half of all drugs. The protein we model |
+| Heme / iron (Fe) | The iron-containing group at the enzyme's active centre; many drugs bind to the iron |
+| Co-folding | AI that predicts protein and drug structure together (Boltz-2, Protenix, ...) |
+| Pose | One predicted position and orientation of the drug in the pocket |
+| Pool | The set of 20 candidate poses generated per drug |
+| Oracle | The best pose in the pool, found by cheating with the answer. It is the ceiling for any picking method |
+| Selector / selection | The method that picks one pose from the pool without knowing the answer |
+| LDDT-PLI | The score (0 to 1): how well the drug's contacts with the protein match the real structure |
+| PoseBusters (PB) | A checklist of basic chemistry sanity checks; failing any gives a score of 0 on the portal |
+| Cross-engine consensus | Pick the pose that independent AI programs mostly agree on (our selector) |
+| Chamfer distance | A way to measure how closely two sets of atom positions match |
+| F/G loop | A flexible stretch of the protein over the pocket; the AI draws it stiff, which blocks the true pose |
+| Type I / Type II | Drugs that sit near the iron without binding it (I) or bind to it directly (II) |
+| Validation set | 87 drugs with known structures we used to test ideas before the real test |
+| Prereg | A written plan committed before running an experiment, so results cannot be cherry-picked |
+| Noise floor | The gain a random method gets by luck (~+0.014 to +0.02); gains below it mean nothing |
+| BioEmu 2 | An AI that simulates how a protein moves |
+| Fine-tuning | Further training an AI on our own small dataset (it made things worse) |
+| Cryo-EM vs X-ray | Two ways to determine structures. The truth set is cryo-EM, our reference data is X-ray |

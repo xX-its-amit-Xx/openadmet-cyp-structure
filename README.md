@@ -1,5 +1,15 @@
 # OpenADMET CYP3A4 — Structure Prediction Track
 
+**Final outcome (2026-11): one entry submitted, LDDT-PLI 0.4326, rank 23 of 59.**
+**Start with [`docs/FINAL_REPORT_structure_track.md`](docs/FINAL_REPORT_structure_track.md)** — a plain-English,
+one-stop report of what we submitted, every method we tried (including the wild ones), what helped,
+what failed and why, with a glossary. The full evidence trail is the findings index,
+[`docs/README.md`](docs/README.md); the live project state is [`STATE.md`](STATE.md).
+
+> The text below is the **original plan from September 2026**. Its central bet (steer the
+> co-folder with a forced iron-to-donor contact) was tested and **falsified** (FINDING 019).
+> It is kept as history, not as the current method.
+
 Entry for the structure-prediction track of the OpenADMET CYP blind challenge
 (announced 2026-09-08; interim leaderboard **2026-09-24**).
 
