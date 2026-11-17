@@ -20,7 +20,7 @@
 - Nothing of ours on Explorer/Modal/Colab. Jobs seen under `shenoy.am` (mol1-chal, r56_newdom_f3) belong to sibling sessions; do not touch. Do not start a second `chal_feeder.sh`.
 
 ## Git: pushed vs local
-- Pushed through merge `5b4847a` (2026-11-03). About 10 local commits are NOT pushed (prereg amendments 1-3, FINDING 056/057, proposal, dashboard generator, atlas). Push only with Amit's say after the secret scan. Remote had 2 Devin commits; merge, never force-push.
+- Everything committed is pushed (through `600d06b`, 2026-11-15). Run the secret scan before any push; merge, never force-push. `BRAIN.md` is private and git-ignored.
 - Working tree has unrelated modified/deleted files (t5_bakeoff poses, jobs.json); do not `git add -A`.
 
 ## Key results (details in docs)
@@ -30,12 +30,12 @@
 
 ## Open decisions for Amit
 1. Open the dashboard and confirm the 3D viewers work; deploy to Cloudflare?
-2. Push the ~10 local commits (after secret scan)?
+2. Free ~15 GB on D: by deleting `D:\cyp_scratch` (copy verified by size on OneDrive)?
 3. Check the portal: is alias `450nm` on the final board (not among the 38 entrants we saw)?
 4. Fine-tuning learning curve (BioEmu 2 / Boltz-2 on PXR/CYP3A4): needs prereg, Modal CLI + budget check, explicit go. Est. $40-110, or public Explorer partitions.
 5. Mol-1 87-ligand extension (~17 GPU-h A100): needs prereg + fair-use slot; Licence: Amit said 2026-11-12 it is fine (no more chasing).
 6. Which sibling outputs (Zika, Sepiq, antibody) may the atlas read?
-7. OneDrive offload of the repo: copy is safe, move waits on Amit.
+7. OneDrive copy done (repo 3.0 GiB, scratch 14.9 GiB); live repo stays on D:.
 
 ## Open harness items (not built)
 - `scripts/ops/` pre-push secret-scan hook; a STATE-refresh habit at each stopping point.

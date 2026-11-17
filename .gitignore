@@ -35,3 +35,6 @@ credentials*
 id_rsa*
 id_ed25519*
 *.token
+
+# private working memory (public repo)
+BRAIN.md
