@@ -1,5 +1,5 @@
 """Post-hoc re-score of every saved CYP3A4 prediction variant against the released truth (re-scoring only, no model runs).
-Inputs (already scored by pm_pool.py / pm_select.py): D:/cyp_scratch/pm/pool_scores.csv, data/processed/postmortem/per_ligand.csv,
+Inputs (already scored by pm_pool.py / pm_select.py): C:/Temp/cyp_structure/pm/pool_scores.csv, data/processed/postmortem/per_ligand.csv,
 data/processed/pxr_post/pool_scores.csv. Outputs: data/processed/posthoc/*.csv. python -P scripts/postmortem/posthoc_cyp.py"""
 import numpy as np, pandas as pd
 from pathlib import Path
@@ -16,7 +16,7 @@ def paired(a, b, n=10000):
     d = np.asarray(a, float) - np.asarray(b, float); idx = rng.integers(0, len(d), (n, len(d)))
     m = d[idx].mean(1); return d.mean(), *np.percentile(m, [2.5, 97.5])
 
-ps = pd.read_csv("D:/cyp_scratch/pm/pool_scores.csv")
+ps = pd.read_csv("C:/Temp/cyp_structure/pm/pool_scores.csv")
 pl = pd.read_csv(ROOT / "data/processed/postmortem/per_ligand.csv").set_index("id")
 rows = []
 for reading in ("repo", "mdl"):

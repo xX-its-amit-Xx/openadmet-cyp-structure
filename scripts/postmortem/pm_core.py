@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from cypstruct import pose as P  # noqa: E402
 from cypstruct.xengine import heme_frame  # noqa: E402
 
-TRUTH = Path("D:/cyp_scratch/cyp_truth/structures_unblinded")
+TRUTH = Path("C:/Temp/cyp_structure/cyp_truth/structures_unblinded")
 POOL = Path("D:/cyp_scratch/pm/pool_drop")
 SUB = Path("D:/cyp_scratch/pm/sub")
 IDS = sorted(p.stem for p in TRUTH.glob("OCNT-*.pdb"))

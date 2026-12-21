@@ -1,0 +1,7 @@
+reading,contrast,mean_diff,lo,hi
+repo,Mol-1 random pick - Boltz-2 PB-pass random pick,-0.0053,-0.0711,0.0608
+repo,Mol-1 random pick - Protenix random pick,-0.0268,-0.0826,0.0309
+repo,Mol-1 random pick - Protenix-v2 random pick,-0.0148,-0.0798,0.0582
+mdl,Mol-1 random pick - Boltz-2 PB-pass random pick,-0.0019,-0.0651,0.0598
+mdl,Mol-1 random pick - Protenix random pick,-0.0386,-0.0906,0.0171
+mdl,Mol-1 random pick - Protenix-v2 random pick,-0.0184,-0.0797,0.0477
