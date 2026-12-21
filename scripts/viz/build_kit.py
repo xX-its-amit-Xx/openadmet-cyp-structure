@@ -5,7 +5,7 @@ POSTHOC-CYP.md. Run: python scripts/viz/build_kit.py. No Blender needed: 3D hero
 import html
 from pathlib import Path
 OUT = Path("C:/Temp/cyp_structure/site"); OUT.mkdir(parents=True, exist_ok=True)
-UPDATED = "2026-12-13"
+UPDATED = "2026-12-21"
 
 CSS = """:root{--bg:#0b0f17;--fg:#e8edf5;--mut:#93a1b8;--acc:#ffb347;--acc2:#5fd4c4;--bad:#ff6b6b;--card:#131a27}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,Segoe UI,sans-serif}
@@ -47,8 +47,8 @@ add("s4","data","What each piece was worth (LDDT-PLI, higher is better)",
     bars([("Boltz confidence pick",0.5706,""),("Random pick",0.5769,""),("Cross-engine consensus",0.6164,""),("Best pose in pool (oracle)",0.6975,"")])+
     '<p class="mut">Validation, 87 ligands. Boltz\'s own confidence ranks poses worse than chance. Consensus beats random by +0.038 (noise floor +0.014).</p>')
 add("s5","data","On the released truth (20 test ligands), the engines are tied",
-    bars([("Boltz-2 random",0.473,""),("Protenix-v2 random",0.483,""),("Protenix random",0.494,""),("Shipped selector",0.516,""),("All three engines, best pose",0.650,"")])+
-    '<p class="mut">Every paired difference between engines includes 0. The selector helped (+0.043). Loss is 86% generation: no pose in the pool is good.</p>')
+    bars([("Mol-1 random",0.468,""),("Boltz-2 random",0.473,""),("Protenix-v2 random",0.483,""),("Protenix random",0.494,""),("Shipped selector",0.516,""),("All three engines, best pose",0.650,"")])+
+    '<p class="mut">Every paired difference between engines includes 0, Mol-1 included (job completed 2026-12-20; OpenDDE is queued). The selector helped (+0.043). Loss is 86% generation: no pose in the pool is good.</p>')
 add("s6","contrib","Key contributions",
     '<ul><li>A measured null for steering, physics scoring and ~30 priors: each tested before use, each failing honestly</li><li>A noise floor (+0.014) that makes small gains provable or not</li><li>Cross-engine consensus with nothing fitted, +0.038 validation, +0.043 test</li><li>A ten-item "innovations" and "crazy ideas" list in the final report, including DNA/RNA models and DEL data surveyed but not run</li></ul>')
 add("s7","contrib","What did not work, and why that is the finding",
@@ -56,7 +56,7 @@ add("s7","contrib","What did not work, and why that is the finding",
 add("s8","more","Would a PXR-trained pick have predicted this?",
     '<p>No for the engine, yes for the process. PXR\'s engine order did not predict CYP\'s; the selector, the validity gate and the generation-limited diagnosis all transferred. Two targets: a hypothesis, five predictions written down for the next challenge.</p>')
 add("s9","ask","The ask",
-    '<h2>Next challenge: record the features before unblinding.</h2><p>Mol-1 and OpenDDE on the 20 test ligands are queued on Explorer (free, public GPUs). A third challenge turns the picker from a guess into evidence.</p>')
+    '<h2>Next challenge: record the features before unblinding.</h2><p>Mol-1 on the 20 test ligands is done and tied with the others; OpenDDE is queued on Explorer (free, public GPUs). A third challenge turns the picker from a guess into evidence.</p>')
 
 
 # Click-in-place glossary (project rule 2026-12-13: every term of art and number opens a pop-over: plain definition, how measured, provenance).
@@ -97,7 +97,7 @@ G = {
  "0.6164": ("Validation score of the cross-engine consensus pick.", "87 ligands.", "FINDING_011", "lit: n/a"),
  "0.6975": ("Validation oracle: best pose in the pool.", "87 ligands.", "FINDING_001", "lit: n/a"),
  "heme": ("The iron-containing ring at the enzyme's centre where most drugs bind and get oxidised.", "Cys442 sulfur bonds to the iron; 83 of 101 deposited ligands touch the iron.", "FINDING_001 (reference set)", "lit: P450 biochemistry, textbook"),
- "Explorer": ("Northeastern's university GPU cluster, where the Boltz pools run.", "Public partitions only; 2-GPU fair-use cap.", "STATE.md", "lit: n/a"),
+ "Explorer": ("A university GPU cluster (Slurm), where the Boltz pools run.", "Public partitions only; 2-GPU fair-use cap.", "STATE.md", "lit: n/a"),
 }
 # per-slide likely questions: (question, answer)
 Q = {
@@ -109,7 +109,7 @@ Q = {
  "s6":[("What is the most reusable piece?","The cross-engine consensus selector and the noise floor method.")],
  "s7":[("Was fine-tuning properly tested?","One dose-series, monotonic worse (-0.03); other arms were not run.")],
  "s8":[("Can you choose engines by target?","Only a hypothesis: two targets, five predictions written down.")],
- "s9":[("What is queued?","Mol-1 (job 12632488, pending) then OpenDDE on the same 20 ligands, one job at a time.")],
+ "s9":[("What is queued?","OpenDDE on the same 20 ligands (Mol-1 finished: tied within noise, 10 poses per ligand).")],
 }
 import re as _re
 def link_terms(body):
